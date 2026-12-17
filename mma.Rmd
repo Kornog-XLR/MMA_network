@@ -3,6 +3,9 @@ title: "MMA network"
 author: "Adrien et Nicolas"
 date: "2026-10-07"
 output: html_document
+editor_options: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{r setup, include=FALSE}
@@ -18,24 +21,26 @@ knitr::opts_knit$set(root.dir = chemin_projet)
 ```
 
 # Analyse des combats de MMA
+
 ## Projet M2 MAS
 
-On s'interroge sur les combats de MMA dans le cadre de la compétition mondiale UFC. 
-Objectif : analyser la centralité du réseau et la comparer au classement UFC. On suppose que le classement UFC n'est pas forcément reprsentatif des meilleurs combattants mais plutôt des combattants les plus vendeurs/dont les combats font le plus de vu (KO au premier round, plutôt pas gain par poids.)
+On s'interroge sur les combats de MMA dans le cadre de la compétition
+mondiale UFC. Objectif : analyser la centralité du réseau et la comparer
+au classement UFC. On suppose que le classement UFC n'est pas forcément
+reprsentatif des meilleurs combattants mais plutôt des combattants les
+plus vendeurs/dont les combats font le plus de vu (KO au premier round,
+plutôt pas gain par poids.)
 
-Le graph représente les combattants reliés par des liens directionnels vers le du perdant vers le gagnant.
+Le graph représente les combattants reliés par des liens directionnels
+vers le du perdant vers le gagnant.
 
-Etapes prévus :
-1. Descriptoin des données
-2. Echantillonnage par catégories de poids et sur une seule année
-3. On réalise d'abord un simple graph'
-4. Qui sont les éléments les plus centraux
-    - Comparaison UFC
-5. Est-ce que le réseau s'associe à des styles de combat ?
-    - Comparaison UFC
-6. Analyse interréseau selon poids ou années ou les deux
-    - Classement robsute d'une année sur l'autre ?
-    - Le réseau se construit pareil dans chaque catégorie
+Etapes prévus : 1. Descriptoin des données 2. Echantillonnage par
+catégories de poids et sur une seule année 3. On réalise d'abord un
+simple graph' 4. Qui sont les éléments les plus centraux - Comparaison
+UFC 5. Est-ce que le réseau s'associe à des styles de combat ? -
+Comparaison UFC 6. Analyse interréseau selon poids ou années ou les
+deux - Classement robsute d'une année sur l'autre ? - Le réseau se
+construit pareil dans chaque catégorie
 
 ```{r cars}
 # On se met dans le répertoire de travail (chemin défini dans config.R)
@@ -54,7 +59,13 @@ evenements <- read_csv("dataset_ufc/UFC dataset/Small set/completed_events_small
 
 ## Préparation des données
 
-Dans le dataset large, la colonne `winner` vaut `"Red"` ou `"Blue"` : le gagnant est `r_fighter` si `winner == "Red"`, `b_fighter` sinon. Il n'y a ni match nul ni combat sans résultat (7 439 combats). La date de chaque combat vient de `completed_events_small.csv`, joint par le nom de l'événement. Les intitulés de ceinture (« UFC Lightweight Title », tournois TUF…) sont ramenés à leur catégorie de poids ; les tournois des premiers UFC, sans catégorie, sont classés « Open Weight ».
+Dans le dataset large, la colonne `winner` vaut `"Red"` ou `"Blue"` : le
+gagnant est `r_fighter` si `winner == "Red"`, `b_fighter` sinon. Il n'y
+a ni match nul ni combat sans résultat (7 439 combats). La date de
+chaque combat vient de `completed_events_small.csv`, joint par le nom de
+l'événement. Les intitulés de ceinture (« UFC Lightweight Title »,
+tournois TUF…) sont ramenés à leur catégorie de poids ; les tournois des
+premiers UFC, sans catégorie, sont classés « Open Weight ».
 
 ```{r preparation, message=FALSE, warning=FALSE}
 library(dplyr)
@@ -84,31 +95,76 @@ combats <- large_dataset %>%
 
 ## Styles de combat
 
-Le dataset ne contient pas de variable « style », mais il décrit chaque combat coup par coup : frappes significatives, amenées au sol, tentatives de soumission, temps de contrôle au sol et knockdowns, pour chacun des deux combattants. On en déduit un style dominant pour chaque combattant, qui servira à l'étape 5 (le réseau s'organise-t-il selon les styles ?) et à la comparaison avec le classement UFC (les combattants sur-classés ont-ils un style particulier ?).
+Le dataset ne contient pas de variable « style », mais il décrit chaque
+combat coup par coup : frappes significatives, amenées au sol,
+tentatives de soumission, temps de contrôle au sol et knockdowns, pour
+chacun des deux combattants. On en déduit un style dominant pour chaque
+combattant, qui servira à l'étape 5 (le réseau s'organise-t-il selon les
+styles ?) et à la comparaison avec le classement UFC (les combattants
+sur-classés ont-ils un style particulier ?).
 
-**Variables retenues.** Cinq taux, chacun associé à une dimension du MMA :
+**Variables retenues.** Cinq taux, chacun associé à une dimension du MMA
 
 | Variable | Dimension | Calcul |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | `frappes_min` | volume de frappe debout | frappes significatives réussies par minute |
 | `kd_15` | puissance de frappe | knockdowns par 15 minutes |
 | `amenees_15` | lutte | amenées au sol réussies par 15 minutes |
 | `part_controle` | contrôle au sol | part du temps de combat passée en contrôle |
 | `soumissions_15` | jiu-jitsu / soumission | tentatives de soumission par 15 minutes |
 
-Ce sont des **taux** et non des totaux, pour comparer des combattants qui n'ont pas combattu le même temps ; 15 minutes correspond à un combat standard en trois rounds. Les taux sont calculés sur le cumul de tous les combats du combattant (total des frappes / total des minutes), et non comme une moyenne des taux combat par combat, qui donnerait trop de poids aux combats très courts. La durée d'un combat est (round final − 1) × 5 min + temps écoulé dans le dernier round ; elle est approximative pour les tout premiers UFC, dont les rounds n'étaient pas de 5 minutes.
+Ce sont des **taux** et non des totaux, pour comparer des combattants
+qui n'ont pas combattu le même temps ; 15 minutes correspond à un combat
+standard en trois rounds. Les taux sont calculés sur le cumul de tous
+les combats du combattant (total des frappes / total des minutes), et
+non comme une moyenne des taux combat par combat, qui donnerait trop de
+poids aux combats très courts. La durée d'un combat est (round final −
+1) × 5 min + temps écoulé dans le dernier round ; elle est approximative
+pour les tout premiers UFC, dont les rounds n'étaient pas de 5 minutes.
 
-**Variables écartées.** La méthode de victoire (KO, soumission, décision) n'est volontairement pas utilisée pour construire les styles : elle sert ensuite à les **valider** de façon indépendante. Les précisions et défenses (pourcentages de frappes réussies, défense contre les amenées) mesurent davantage le niveau que le style. Les statistiques de carrière déjà calculées du dataset (`r_SLpM_total`, `fighter_stats.csv`…) sont arrêtées en mars 2024 : les utiliser pour une date antérieure introduirait de l'information du futur. La garde (orthodox / southpaw) n'est pas un style.
+**Variables écartées.** La méthode de victoire (KO, soumission,
+décision) n'est volontairement pas utilisée pour construire les styles :
+elle sert ensuite à les **valider** de façon indépendante. Les
+précisions et défenses (pourcentages de frappes réussies, défense contre
+les amenées) mesurent davantage le niveau que le style. Les statistiques
+de carrière déjà calculées du dataset (`r_SLpM_total`,
+`fighter_stats.csv`…) sont arrêtées en mars 2024 : les utiliser pour une
+date antérieure introduirait de l'information du futur. La garde
+(orthodox / southpaw) n'est pas un style.
 
-**Seuils.** Un style n'est attribué qu'aux combattants ayant au moins 5 combats et 45 minutes de combat ; en dessous, les taux sont trop instables (un seul combat court peut donner un taux extrême) et le style est noté « Indéterminé ».
+**Seuils.** Un style n'est attribué qu'aux combattants ayant au moins 5
+combats et 45 minutes de combat ; en dessous, les taux sont trop
+instables (un seul combat court peut donner un taux extrême) et le style
+est noté « Indéterminé ».
 
-**Mise à l'échelle par catégorie de poids.** Un poids lourd frappe moins souvent qu'un poids mouche : sans correction, tous les lourds seraient classés « lutteurs » et tous les légers « frappeurs ». Chaque taux est donc centré-réduit à l'intérieur de la catégorie principale du combattant. Pour les catégories avec moins de 20 combattants éligibles (Open Weight, Women's Featherweight…), la moyenne et l'écart-type seraient trop instables : on utilise alors la mise à l'échelle sur l'ensemble des combattants.
+**Mise à l'échelle par catégorie de poids.** Un poids lourd frappe moins
+souvent qu'un poids mouche : sans correction, tous les lourds seraient
+classés « lutteurs » et tous les légers « frappeurs ». Chaque taux est
+donc centré-réduit à l'intérieur de la catégorie principale du
+combattant. Pour les catégories avec moins de 20 combattants éligibles
+(Open Weight, Women's Featherweight…), la moyenne et l'écart-type
+seraient trop instables : on utilise alors la mise à l'échelle sur
+l'ensemble des combattants.
 
-**Regroupement.** Méthode des k-moyennes (`kmeans`) sur les cinq taux standardisés, avec 25 initialisations aléatoires (`nstart = 25`) pour éviter une mauvaise solution locale et une graine fixe pour la reproductibilité. Le nombre de groupes est discuté plus bas avec le critère de silhouette.
+**Regroupement.** Méthode des k-moyennes (`kmeans`) sur les cinq taux
+standardisés, avec 25 initialisations aléatoires (`nstart = 25`) pour
+éviter une mauvaise solution locale et une graine fixe pour la
+reproductibilité. Le nombre de groupes est discuté plus bas avec le
+critère de silhouette.
 
-**Nommage.** Les numéros de groupes produits par `kmeans` sont arbitraires. Avec 4 groupes, on les nomme à partir de leurs centres : le groupe le plus élevé en soumissions devient « Spécialiste soumission », puis, parmi les restants, le plus élevé en amenées + contrôle « Lutteur / contrôle », puis le plus élevé en knockdowns « Frappeur KO », et le dernier « Complet / polyvalent ». Avec un autre nombre de groupes, ils sont simplement numérotés.
+**Nommage.** Les numéros de groupes produits par `kmeans` sont
+arbitraires. Avec 4 groupes, on les nomme à partir de leurs centres : le
+groupe le plus élevé en soumissions devient « Spécialiste soumission »,
+puis, parmi les restants, le plus élevé en amenées + contrôle « Lutteur
+/ contrôle », puis le plus élevé en knockdowns « Frappeur KO », et le
+dernier « Complet / polyvalent ». Avec un autre nombre de groupes, ils
+sont simplement numérotés.
 
-**Fenêtre de temps.** Les arguments `debut` et `fin` permettent de calculer les styles uniquement sur les combats d'une période (par exemple la même fenêtre de trois ans que le réseau), pour ne pas utiliser de combats postérieurs à la date étudiée. Par défaut, toute la période est utilisée.
+**Fenêtre de temps.** Les arguments `debut` et `fin` permettent de
+calculer les styles uniquement sur les combats d'une période (par
+exemple la même fenêtre de trois ans que le réseau), pour ne pas
+utiliser de combats postérieurs à la date étudiée. Par défaut, toute la
+période est utilisée.
 
 ```{r fonctions-styles}
 vars_style <- c("frappes_min", "kd_15", "amenees_15", "part_controle", "soumissions_15")
@@ -204,7 +260,9 @@ ajouter_styles <- function(combats, styles) {
 }
 ```
 
-On calcule les styles sur toute la période, puis on les ajoute aux combats. Pour une analyse à une date donnée, il suffit de recalculer avec `profils_combat(combats, debut = ..., fin = ...)`.
+On calcule les styles sur toute la période, puis on les ajoute aux
+combats. Pour une analyse à une date donnée, il suffit de recalculer
+avec `profils_combat(combats, debut = ..., fin = ...)`.
 
 ```{r styles}
 profils <- profils_combat(combats)
@@ -218,7 +276,9 @@ styles %>%
             across(all_of(vars_style), ~ round(mean(.x), 2)))
 ```
 
-**Choix du nombre de groupes.** La silhouette mesure si chaque combattant est plus proche de son groupe que du groupe voisin (1 = groupes parfaitement séparés, 0 = à la frontière).
+**Choix du nombre de groupes.** La silhouette mesure si chaque
+combattant est plus proche de son groupe que du groupe voisin (1 =
+groupes parfaitement séparés, 0 = à la frontière).
 
 ```{r choix-k, message=FALSE}
 library(cluster)
@@ -233,9 +293,19 @@ tibble(k = 2:6,
        }))
 ```
 
-La silhouette est la plus haute pour 2 groupes et baisse ensuite lentement ; toutes les valeurs restent faibles (autour de 0,2–0,3). Les styles ne forment donc pas des groupes nettement séparés mais un **continuum** : beaucoup de combattants sont mixtes. Deux groupes (en gros « frappeurs » contre « combattants au sol ») seraient trop grossiers pour notre question ; quatre groupes perdent peu en silhouette et correspondent aux grands profils du MMA. On retient 4 groupes, en interprétant le style comme une **tendance dominante** et non comme une étiquette exclusive.
+La silhouette est la plus haute pour 2 groupes et baisse ensuite
+lentement ; toutes les valeurs restent faibles (autour de 0,2–0,3). Les
+styles ne forment donc pas des groupes nettement séparés mais un
+**continuum** : beaucoup de combattants sont mixtes. Deux groupes (en
+gros « frappeurs » contre « combattants au sol ») seraient trop
+grossiers pour notre question ; quatre groupes perdent peu en silhouette
+et correspondent aux grands profils du MMA. On retient 4 groupes, en
+interprétant le style comme une **tendance dominante** et non comme une
+étiquette exclusive.
 
-**Validation.** La méthode de victoire n'a pas servi à construire les styles ; si les styles ont un sens, elle doit pourtant varier fortement d'un style à l'autre.
+**Validation.** La méthode de victoire n'a pas servi à construire les
+styles ; si les styles ont un sens, elle doit pourtant varier fortement
+d'un style à l'autre.
 
 ```{r validation-styles}
 methode <- case_when(grepl("KO", combats$method)       ~ "KO / TKO",
@@ -254,7 +324,13 @@ filter(styles, name %in% c("Khabib Nurmagomedov", "Islam Makhachev", "Georges St
 
 ## Statistiques descriptives
 
-Avant de construire le réseau, on décrit la population de combattants et l'activité de l'UFC dans le temps. Ces statistiques orientent trois choix de la suite : la période retenue (l'activité n'est pas constante dans le temps), le découpage par genre et par catégorie (les sous-réseaux ne communiquent pas entre eux) et la largeur de la fenêtre temporelle (elle doit être cohérente avec la durée de carrière des combattants).
+Avant de construire le réseau, on décrit la population de combattants et
+l'activité de l'UFC dans le temps. Ces statistiques orientent trois
+choix de la suite : la période retenue (l'activité n'est pas constante
+dans le temps), le découpage par genre et par catégorie (les
+sous-réseaux ne communiquent pas entre eux) et la largeur de la fenêtre
+temporelle (elle doit être cohérente avec la durée de carrière des
+combattants).
 
 ```{r combattants, message=FALSE}
 library(ggplot2)
@@ -289,7 +365,13 @@ combattants <- participations %>%
 
 ### Activité de l'UFC par année
 
-L'UFC passe de quelques événements par an dans les années 1990 à une quarantaine par an à partir de 2014. Un réseau construit sur une année ancienne contient donc très peu de combats : la comparaison entre périodes (étape 6) doit tenir compte de cette croissance, et les analyses centrées sur le classement actuel portent naturellement sur les années récentes. L'année 2024 est incomplète (données arrêtées au 23 mars).
+L'UFC passe de quelques événements par an dans les années 1990 à une
+quarantaine par an à partir de 2014. Un réseau construit sur une année
+ancienne contient donc très peu de combats : la comparaison entre
+périodes (étape 6) doit tenir compte de cette croissance, et les
+analyses centrées sur le classement actuel portent naturellement sur les
+années récentes. L'année 2024 est incomplète (données arrêtées au 23
+mars).
 
 ```{r activite, fig.width=9, fig.height=3.5}
 nb_evenements <- combats %>%
@@ -317,9 +399,19 @@ ggplotly(p_combats)
 
 ### Genre et âge
 
-Les hommes et les femmes ne combattent jamais entre eux : le réseau se sépare en deux sous-réseaux sans aucun lien. Les catégories féminines n'apparaissent qu'à partir de 2013. Il faut donc analyser les réseaux par genre (ce que fait déjà le découpage par catégorie de poids), et ne pas comparer directement des centralités calculées sur des réseaux de tailles très différentes.
+Les hommes et les femmes ne combattent jamais entre eux : le réseau se
+sépare en deux sous-réseaux sans aucun lien. Les catégories féminines
+n'apparaissent qu'à partir de 2013. Il faut donc analyser les réseaux
+par genre (ce que fait déjà le découpage par catégorie de poids), et ne
+pas comparer directement des centralités calculées sur des réseaux de
+tailles très différentes.
 
-L'âge est une variable de contexte pour l'étape 5 (styles de combat) : un combattant qui débute tard a moins d'années devant lui pour accumuler des victoires, donc de la centralité. Le dataset ne donne que l'âge au moment de la collecte (mars 2024), identique pour tous les combats d'un même combattant ; l'âge au premier combat est reconstruit en retranchant le temps écoulé depuis ce combat (précision d'environ un an).
+L'âge est une variable de contexte pour l'étape 5 (styles de combat) :
+un combattant qui débute tard a moins d'années devant lui pour accumuler
+des victoires, donc de la centralité. Le dataset ne donne que l'âge au
+moment de la collecte (mars 2024), identique pour tous les combats d'un
+même combattant ; l'âge au premier combat est reconstruit en retranchant
+le temps écoulé depuis ce combat (précision d'environ un an).
 
 ```{r genre-age, fig.width=9, fig.height=3.5, warning=FALSE}
 combattants %>%
@@ -344,9 +436,22 @@ ggplotly(p_age)
 
 ### Durée de carrière à l'UFC
 
-La durée de carrière est mesurée comme l'écart entre le premier et le dernier combat UFC du combattant. Elle conditionne directement la construction du réseau : si la plupart des carrières durent deux ou trois ans, une fenêtre d'un an ne relie presque personne, alors qu'une fenêtre de trois ans couvre l'essentiel d'une carrière. C'est ce qu'on observe sur Lightweight : seuls 20 % des combattants de 2023 sont reliés au même bloc, contre 97 % sur 2021–2023.
+La durée de carrière est mesurée comme l'écart entre le premier et le
+dernier combat UFC du combattant. Elle conditionne directement la
+construction du réseau : si la plupart des carrières durent deux ou
+trois ans, une fenêtre d'un an ne relie presque personne, alors qu'une
+fenêtre de trois ans couvre l'essentiel d'une carrière. C'est ce qu'on
+observe sur Lightweight : seuls 20 % des combattants de 2023 sont reliés
+au même bloc, contre 97 % sur 2021–2023.
 
-Sur `r nrow(combattants)` combattants, `r sum(combattants$nb_combats == 1)` n'ont fait qu'un seul combat UFC. La durée médiane de carrière est de `r round(median(combattants$carriere), 1)` an, et `r sum(combattants$carriere >= 10)` combattants dépassent dix ans. Les combattants « encore actifs » (au moins un combat dans les douze mois précédant mars 2024) ont une carrière non terminée : leur durée est sous-estimée.
+Sur `r nrow(combattants)` combattants,
+`r sum(combattants$nb_combats == 1)` n'ont fait qu'un seul combat UFC.
+La durée médiane de carrière est de
+`r round(median(combattants$carriere), 1)` an, et
+`r sum(combattants$carriere >= 10)` combattants dépassent dix ans. Les
+combattants « encore actifs » (au moins un combat dans les douze mois
+précédant mars 2024) ont une carrière non terminée : leur durée est
+sous-estimée.
 
 ```{r carriere, fig.width=9, fig.height=3.5}
 combattants %>%
@@ -365,7 +470,9 @@ p_carriere <- ggplot(filter(combattants, nb_combats >= 2), aes(carriere, fill = 
 ggplotly(p_carriere)
 ```
 
-Chaque combattant ayant au moins deux combats est représenté ci-dessous par un segment allant de son premier à son dernier combat, trié par date de début. Les segments longs repèrent les carrières de plus de dix ans.
+Chaque combattant ayant au moins deux combats est représenté ci-dessous
+par un segment allant de son premier à son dernier combat, trié par date
+de début. Les segments longs repèrent les carrières de plus de dix ans.
 
 ```{r lignes-de-vie, fig.width=9, fig.height=7, warning=FALSE}
 p_vie <- combattants %>%
@@ -393,7 +500,10 @@ combattants %>%
 
 ## Construction du graphe
 
-Chaque nœud est un combattant. Chaque combat gagné donne une arête orientée **du perdant vers le gagnant** : le degré entrant d'un combattant est donc son nombre de victoires, le degré sortant son nombre de défaites.
+Chaque nœud est un combattant. Chaque combat gagné donne une arête
+orientée **du perdant vers le gagnant** : le degré entrant d'un
+combattant est donc son nombre de victoires, le degré sortant son nombre
+de défaites.
 
 ```{r graphe, message=FALSE, warning=FALSE}
 library(igraph)
@@ -445,9 +555,11 @@ noeuds %>% arrange(desc(victoires)) %>% head(10)
 
 ### Sous-graphe par catégorie de poids et par année
 
-Le graphe complet (environ 2 400 combattants) est illisible ; on extrait des sous-graphes par catégorie et par année (étape 2 du plan).
+Le graphe complet (environ 2 400 combattants) est illisible ; on extrait
+des sous-graphes par catégorie et par année (étape 2 du plan).
 
-On a d'abord essayé d'extraire 2023 mais un combattant lambda fait 2-3 combats par an
+On a d'abord essayé d'extraire 2023 mais un combattant lambda fait 2-3
+combats par an
 
 ```{r sous-graphe, fig.width=10, fig.height=8}
 # Garde les combats d'une ou plusieurs catégories et/ou années
@@ -478,9 +590,20 @@ plot(g_lw,
 
 ### Exploration interactive du réseau
 
-Le graphe statique ne permet pas d'identifier les combattants. On le reprend ici en version interactive : molette pour zoomer, survol d'un nœud pour voir son nom et ses statistiques, clic sur un nœud (ou choix dans la liste) pour isoler ses adversaires directs. Les noms des petits nœuds apparaissent en zoomant.
+Le graphe statique ne permet pas d'identifier les combattants. On le
+reprend ici en version interactive : molette pour zoomer, survol d'un
+nœud pour voir son nom et ses statistiques, clic sur un nœud (ou choix
+dans la liste) pour isoler ses adversaires directs. Les noms des petits
+nœuds apparaissent en zoomant.
 
-La taille et la couleur des nœuds suivent le **PageRank**. Comme les arêtes vont du perdant vers le gagnant, un combattant reçoit du PageRank de ceux qu'il bat, d'autant plus que ceux-ci ont eux-mêmes battu beaucoup d'adversaires. Battre un combattant fort compte donc plus que battre un débutant, ce qui en fait une mesure de « qualité » des victoires, à comparer au classement UFC (étape 4). Les nœuds en périphérie sont en général des combattants avec un seul combat dans la fenêtre (arrivée récente, départ, ou passage bref à l'UFC).
+La taille et la couleur des nœuds suivent le **PageRank**. Comme les
+arêtes vont du perdant vers le gagnant, un combattant reçoit du PageRank
+de ceux qu'il bat, d'autant plus que ceux-ci ont eux-mêmes battu
+beaucoup d'adversaires. Battre un combattant fort compte donc plus que
+battre un débutant, ce qui en fait une mesure de « qualité » des
+victoires, à comparer au classement UFC (étape 4). Les nœuds en
+périphérie sont en général des combattants avec un seul combat dans la
+fenêtre (arrivée récente, départ, ou passage bref à l'UFC).
 
 ```{r fonction-reseau, message=FALSE}
 library(visNetwork)
@@ -596,7 +719,9 @@ lw$vis
 #ww$vis
 ```
 
-Le tableau ci-dessous classe tous les combattants de la fenêtre par PageRank ; il se trie en cliquant sur une colonne et se filtre avec le champ de recherche.
+Le tableau ci-dessous classe tous les combattants de la fenêtre par
+PageRank ; il se trie en cliquant sur une colonne et se filtre avec le
+champ de recherche.
 
 ```{r centralites-table}
 table_centralites(lw$centralites)
@@ -604,7 +729,13 @@ table_centralites(lw$centralites)
 
 ### Réseau coloré par style de combat
 
-Même réseau, mêmes positions des nœuds (même graine de disposition), mais la couleur indique maintenant le style de combat calculé plus haut. La liste « Choisir un groupe » permet d'isoler un style. Les styles sont ici calculés sur toute la carrière de chaque combattant, y compris après la fenêtre : c'est suffisant pour explorer, mais pour une analyse à une date précise il faudrait les recalculer sur la fenêtre (`profils_combat(combats, debut, fin)`).
+Même réseau, mêmes positions des nœuds (même graine de disposition),
+mais la couleur indique maintenant le style de combat calculé plus haut.
+La liste « Choisir un groupe » permet d'isoler un style. Les styles sont
+ici calculés sur toute la carrière de chaque combattant, y compris après
+la fenêtre : c'est suffisant pour explorer, mais pour une analyse à une
+date précise il faudrait les recalculer sur la fenêtre
+(`profils_combat(combats, debut, fin)`).
 
 ```{r reseau-style}
 lw_style <- reseau_interactif(g, "Lightweight", 2010:2023, couleur = "style")
@@ -613,18 +744,42 @@ lw_style$vis
 
 ## Styles de combat et communautés du réseau
 
-Les styles ont été construits **à partir des statistiques de combat**, sans regarder le réseau. On fait maintenant l'inverse : une détection de communautés qui n'utilise **que le réseau** (qui a combattu qui), sans aucune information sur les combattants. C'est une classification « sans a priori ». Si les styles structuraient les affrontements (par exemple si les lutteurs combattaient surtout entre lutteurs), les communautés devraient en partie retrouver les styles.
+Les styles ont été construits **à partir des statistiques de combat**,
+sans regarder le réseau. On fait maintenant l'inverse : une détection de
+communautés qui n'utilise **que le réseau** (qui a combattu qui), sans
+aucune information sur les combattants. C'est une classification « sans
+a priori ». Si les styles structuraient les affrontements (par exemple
+si les lutteurs combattaient surtout entre lutteurs), les communautés
+devraient en partie retrouver les styles.
 
-**Méthode de détection.** On utilise l'algorithme *walktrap* (`cluster_walktrap`) : des marches aléatoires courtes ont tendance à rester piégées dans les zones denses du réseau, qui forment les communautés. Il a trois avantages ici : il ignore le sens des arêtes (pour savoir qui affronte qui, peu importe qui a gagné), il gère les revanches (arêtes multiples) et il est déterministe (même résultat à chaque exécution, sans graine). La **modularité** mesure la qualité du découpage : proche de 0, pas plus de liens internes que le hasard ; au-delà de 0,3, structure en communautés marquée.
+**Méthode de détection.** On utilise l'algorithme *walktrap*
+(`cluster_walktrap`) : des marches aléatoires courtes ont tendance à
+rester piégées dans les zones denses du réseau, qui forment les
+communautés. Il a trois avantages ici : il ignore le sens des arêtes
+(pour savoir qui affronte qui, peu importe qui a gagné), il gère les
+revanches (arêtes multiples) et il est déterministe (même résultat à
+chaque exécution, sans graine). La **modularité** mesure la qualité du
+découpage : proche de 0, pas plus de liens internes que le hasard ;
+au-delà de 0,3, structure en communautés marquée.
 
-**Mesures de comparaison.** Deux partitions des mêmes combattants (communautés et styles) sont comparées avec :
+**Mesures de comparaison.** Deux partitions des mêmes combattants
+(communautés et styles) sont comparées avec :
 
-- l'**information mutuelle normalisée (NMI)** : 0 = les deux partitions sont indépendantes, 1 = identiques ; elle a tendance à augmenter artificiellement quand il y a beaucoup de petites communautés ;
-- l'**indice de Rand ajusté (ARI)** : 0 = pas plus d'accord que le hasard, 1 = identiques ; il corrige l'effet du hasard et sert de garde-fou à la NMI.
+- l'**information mutuelle normalisée (NMI)** : 0 = les deux partitions
+  sont indépendantes, 1 = identiques ; elle a tendance à augmenter
+  artificiellement quand il y a beaucoup de petites communautés ;
+- l'**indice de Rand ajusté (ARI)** : 0 = pas plus d'accord que le
+  hasard, 1 = identiques ; il corrige l'effet du hasard et sert de
+  garde-fou à la NMI.
 
-On compare aussi les communautés à la **catégorie de poids**, qui sert de témoin : les combattants n'affrontent que des adversaires de leur catégorie, les communautés devraient donc la retrouver.
+On compare aussi les communautés à la **catégorie de poids**, qui sert
+de témoin : les combattants n'affrontent que des adversaires de leur
+catégorie, les communautés devraient donc la retrouver.
 
-Enfin, l'**assortativité** par style mesure directement si les combats opposent plus souvent deux combattants du même style que ne le voudrait le hasard (0 = pas de préférence, > 0 = entre-soi, < 0 = affrontements entre styles différents).
+Enfin, l'**assortativité** par style mesure directement si les combats
+opposent plus souvent deux combattants du même style que ne le voudrait
+le hasard (0 = pas de préférence, \> 0 = entre-soi, \< 0 = affrontements
+entre styles différents).
 
 ```{r communautes-global}
 # Comparaison de deux partitions, sur les combattants dont le style est déterminé
@@ -657,9 +812,15 @@ rbind("Communautés vs catégorie de poids" = comparer_partitions(membre, V(g)$c
 cat("Assortativité par style (graphe complet) :", assortativite_style(g), "\n")
 ```
 
-Sur le graphe complet, les communautés retrouvent nettement les catégories de poids, mais pas du tout les styles (NMI et ARI proches de 0), et l'assortativité par style est quasi nulle. Le réseau est structuré par la **catégorie de poids** (et dans une moindre mesure par l'époque), pas par le style : le matchmaking de l'UFC ne regroupe pas les combattants par style.
+Sur le graphe complet, les communautés retrouvent nettement les
+catégories de poids, mais pas du tout les styles (NMI et ARI proches de
+0), et l'assortativité par style est quasi nulle. Le réseau est
+structuré par la **catégorie de poids** (et dans une moindre mesure par
+l'époque), pas par le style : le matchmaking de l'UFC ne regroupe pas
+les combattants par style.
 
-Pour neutraliser l'effet de la catégorie et de l'époque, on refait la comparaison à l'intérieur d'une seule catégorie et d'une seule fenêtre.
+Pour neutraliser l'effet de la catégorie et de l'époque, on refait la
+comparaison à l'intérieur d'une seule catégorie et d'une seule fenêtre.
 
 ```{r communautes-lightweight}
 h_lw   <- lw_style$graphe
@@ -683,22 +844,47 @@ lw_comm <- reseau_interactif(g, "Lightweight", 2010:2023, couleur = "communaute"
 lw_comm$vis
 ```
 
-Les deux graphes (couleur = style, couleur = communauté) ont la même disposition et peuvent être comparés directement. À l'intérieur d'une catégorie, les communautés correspondent surtout à des « générations » de combattants qui se sont affrontés à la même période ; chaque communauté mélange les styles. La NMI peut paraître moins faible qu'au niveau global, mais c'est un effet du grand nombre de petites communautés : l'ARI, qui corrige le hasard, reste proche de 0.
+Les deux graphes (couleur = style, couleur = communauté) ont la même
+disposition et peuvent être comparés directement. À l'intérieur d'une
+catégorie, les communautés correspondent surtout à des « générations »
+de combattants qui se sont affrontés à la même période ; chaque
+communauté mélange les styles. La NMI peut paraître moins faible qu'au
+niveau global, mais c'est un effet du grand nombre de petites
+communautés : l'ARI, qui corrige le hasard, reste proche de 0.
 
-**Conclusion.** Le style de combat ne structure pas le réseau des affrontements : on ne combat pas préférentiellement des adversaires de son style, et une classification sans a priori du réseau ne retrouve pas les styles. Le style reste en revanche une caractéristique utile des combattants (des nœuds) pour la suite : comparer le PageRank selon le style, et tester si les combattants sur-classés par l'UFC ont un style particulier.
+**Conclusion.** Le style de combat ne structure pas le réseau des
+affrontements : on ne combat pas préférentiellement des adversaires de
+son style, et une classification sans a priori du réseau ne retrouve pas
+les styles. Le style reste en revanche une caractéristique utile des
+combattants (des nœuds) pour la suite : comparer le PageRank selon le
+style, et tester si les combattants sur-classés par l'UFC ont un style
+particulier.
 
 ## Analyse stratifiée par catégorie de poids
 
-Les analyses précédentes portent soit sur le graphe complet, dominé par l'effet de la catégorie de poids, soit sur une seule catégorie (Lightweight). Une conclusion tirée d'une seule catégorie peut lui être propre. On refait donc les mêmes mesures **catégorie par catégorie** (stratification), sur la même fenêtre de temps, pour vérifier si les résultats sont généraux ou si certaines catégories se comportent différemment (par exemple les poids lourds, où le KO est plus fréquent).
+Les analyses précédentes portent soit sur le graphe complet, dominé par
+l'effet de la catégorie de poids, soit sur une seule catégorie
+(Lightweight). Une conclusion tirée d'une seule catégorie peut lui être
+propre. On refait donc les mêmes mesures **catégorie par catégorie**
+(stratification), sur la même fenêtre de temps, pour vérifier si les
+résultats sont généraux ou si certaines catégories se comportent
+différemment (par exemple les poids lourds, où le KO est plus fréquent).
 
-On ne garde que les catégories avec au moins 150 combats dans la fenêtre : en dessous (Catch Weight, Women's Featherweight…), les communautés et les corrélations sont trop instables pour être interprétées.
+On ne garde que les catégories avec au moins 150 combats dans la fenêtre
+
+:   en dessous (Catch Weight, Women's Featherweight…), les communautés
+    et les corrélations sont trop instables pour être interprétées.
 
 Pour chaque catégorie, on calcule :
 
-- la taille du réseau (combattants, combats) et la part de combattants dont le style est déterminé ;
+- la taille du réseau (combattants, combats) et la part de combattants
+  dont le style est déterminé ;
 - les communautés (walktrap) et leur modularité ;
 - l'accord entre communautés et **styles** (NMI, ARI) ;
-- l'accord entre communautés et **période** (année médiane des combats du combattant, regroupée par tranches de 3 ans), qui sert de témoin : si les communautés sont des « générations », cet accord doit être nettement plus fort que celui avec les styles ;
+- l'accord entre communautés et **période** (année médiane des combats
+  du combattant, regroupée par tranches de 3 ans), qui sert de témoin :
+  si les communautés sont des « générations », cet accord doit être
+  nettement plus fort que celui avec les styles ;
 - l'assortativité par style.
 
 ```{r strates-fonctions}
@@ -772,13 +958,31 @@ p_strates <- bind_rows(
 ggplotly(p_strates)
 ```
 
-Le résultat est le même dans toutes les catégories : l'accord entre communautés et styles est nul (ARI autour de 0, entre −0,03 et +0,04 dans nos tests) et l'assortativité par style reste proche de 0, y compris chez les poids lourds. L'accord avec la période est systématiquement plus élevé. La conclusion de la section précédente n'est donc pas propre à Lightweight : **dans aucune catégorie le style ne structure les affrontements**, qui s'organisent par génération de combattants.
+Le résultat est le même dans toutes les catégories : l'accord entre
+communautés et styles est nul (ARI autour de 0, entre −0,03 et +0,04
+dans nos tests) et l'assortativité par style reste proche de 0, y
+compris chez les poids lourds. L'accord avec la période est
+systématiquement plus élevé. La conclusion de la section précédente
+n'est donc pas propre à Lightweight : **dans aucune catégorie le style
+ne structure les affrontements**, qui s'organisent par génération de
+combattants.
 
 ### PageRank selon le style, par catégorie
 
-Le style ne détermine pas *qui affronte qui*, mais il pourrait déterminer *qui gagne contre des adversaires solides*, donc la centralité. Pour chaque catégorie, on calcule le PageRank **relatif** de chaque combattant (PageRank × nombre de combattants : 1 = la moyenne de la catégorie), ce qui permet de comparer des catégories de tailles différentes, puis sa moyenne par style.
+Le style ne détermine pas *qui affronte qui*, mais il pourrait
+déterminer *qui gagne contre des adversaires solides*, donc la
+centralité. Pour chaque catégorie, on calcule le PageRank **relatif** de
+chaque combattant (PageRank × nombre de combattants : 1 = la moyenne de
+la catégorie), ce qui permet de comparer des catégories de tailles
+différentes, puis sa moyenne par style.
 
-Les combattants « Indéterminé » sont exclus : ils ont peu de combats et donc mécaniquement un PageRank faible. Pour la même raison, les quatre styles ont un PageRank relatif supérieur à 1 (il faut au moins 5 combats pour avoir un style) : on compare les styles **entre eux**, pas à 1. Un test de Kruskal-Wallis (comparaison de distributions, sans hypothèse de normalité, adapté au PageRank très asymétrique) indique pour chaque catégorie si les différences entre styles sont significatives.
+Les combattants « Indéterminé » sont exclus : ils ont peu de combats et
+donc mécaniquement un PageRank faible. Pour la même raison, les quatre
+styles ont un PageRank relatif supérieur à 1 (il faut au moins 5 combats
+pour avoir un style) : on compare les styles **entre eux**, pas à 1. Un
+test de Kruskal-Wallis (comparaison de distributions, sans hypothèse de
+normalité, adapté au PageRank très asymétrique) indique pour chaque
+catégorie si les différences entre styles sont significatives.
 
 ```{r strates-pagerank, fig.width=9, fig.height=5}
 pagerank_style <- bind_rows(lapply(cats_strates, function(cat) {
@@ -816,6 +1020,19 @@ p_pr <- ggplot(pr_moyen, aes(style, reorder(categorie, pr_relatif), fill = pr_re
 ggplotly(p_pr, tooltip = "text")
 ```
 
-Dans nos tests, les **frappeurs KO** ont le PageRank relatif moyen le plus élevé dans la plupart des catégories masculines (en particulier Heavyweight, Middleweight, Bantamweight et Featherweight) ainsi qu'en Women's Strawweight, et les **spécialistes de la soumission** le plus faible. Les exceptions sont à commenter : en Lightweight et Welterweight les lutteurs font jeu égal avec les frappeurs KO, et en Flyweight les frappeurs KO sont au contraire en retrait. Deux précautions avant d'interpréter : une moyenne de PageRank peut être tirée par quelques champions (d'où le test de Kruskal-Wallis, fondé sur les rangs), et le style est calculé sur toute la carrière.
+Dans nos tests, les **frappeurs KO** ont le PageRank relatif moyen le
+plus élevé dans la plupart des catégories masculines (en particulier
+Heavyweight, Middleweight, Bantamweight et Featherweight) ainsi qu'en
+Women's Strawweight, et les **spécialistes de la soumission** le plus
+faible. Les exceptions sont à commenter : en Lightweight et Welterweight
+les lutteurs font jeu égal avec les frappeurs KO, et en Flyweight les
+frappeurs KO sont au contraire en retrait. Deux précautions avant
+d'interpréter : une moyenne de PageRank peut être tirée par quelques
+champions (d'où le test de Kruskal-Wallis, fondé sur les rangs), et le
+style est calculé sur toute la carrière.
 
-Ce résultat est directement utile pour la comparaison avec le classement UFC : si les frappeurs KO sont déjà mieux placés **sportivement** (PageRank), leur présence dans le classement officiel ne suffit pas à prouver un biais en faveur des combattants « vendeurs ». Il faudra comparer, à PageRank égal, le rang UFC selon le style.
+Ce résultat est directement utile pour la comparaison avec le classement
+UFC : si les frappeurs KO sont déjà mieux placés **sportivement**
+(PageRank), leur présence dans le classement officiel ne suffit pas à
+prouver un biais en faveur des combattants « vendeurs ». Il faudra
+comparer, à PageRank égal, le rang UFC selon le style.
