@@ -18,3 +18,13 @@ desktop.ini
 
 # Journal de travail personnel
 journal.md
+
+#LaTeX files
+rapport.log
+rapport.fdb_latexmk
+rapport.aux
+rapport.fls
+rapport.out
+rapport.synctex.gz
+rapport.toc
+

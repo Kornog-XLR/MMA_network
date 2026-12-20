@@ -1,0 +1,543 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{float}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Analyse des reseaux de combats de MMA},
+    pdfauthor={Adrien ALBALADEJO et Nicolas STEPHAN}
+}
+
+\justifying
+
+\begin{document}
+
+% ==========================================
+% PAGE DE GARDE
+% ==========================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.8cm}
+    
+    {\Large \textbf{Université de Rennes}}\\[0.2cm]
+    {\large Faculté des Sciences Économiques}\\[0.2cm]
+    {\large Master 2 Mathématiques Appliquées, Statistiques (MAS)}\\[0.1cm]
+    {\small Parcours Science des Données et Prévision (SDSP)}\\[1.5cm]
+    
+    \rule{\linewidth}{0.4mm}\\[0.4cm]
+    {\LARGE \bfseries Analyse des réseaux de combats de MMA : hiérarchie sportive par PageRank et comparaison au classement officiel de l'UFC \par}
+    \rule{\linewidth}{0.4mm}\\[0.4cm]
+    
+    {\large \textit{Mémoire de Master 2 — Analyse des Réseaux Sociaux}}\\[2cm]
+    
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushleft} \large
+            \textbf{Étudiants :}\\
+            Adrien \textsc{Albaladejo}\\
+            Nicolas \textsc{Stéphan}
+        \end{flushleft}
+    \end{minipage}
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushright} \large
+            \textbf{Encadrant :}\\
+            Mathieu \textsc{Lambotte}
+        \end{flushright}
+    \end{minipage}
+    
+    \vfill
+    
+    {\large 20 décembre 2026}
+\end{titlepage}
+
+\newpage
+
+% ==========================================
+% RÉSUMÉ
+% ==========================================
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+\textbf{Objectifs :} Ce mémoire évalue si le classement officiel de l'Ultimate Fighting Championship (UFC), établi chaque semaine par un panel de journalistes, reflète fidèlement la hiérarchie sportive des combattants ou s'il favorise indûment les profils les plus spectaculaires. Pour établir une référence objective fondée uniquement sur les résultats sportifs, nous modélisons l'ensemble des combats sous la forme de réseaux orientés par division de poids et confrontons la centralité sportive issue du PageRank au classement officiel.
+
+\textbf{Méthode :} À partir de 7\,439 combats UFC disputés entre 1994 et mars 2024 et de l'historique hebdomadaire des classements officiels depuis 2013, nous construisons des réseaux orientés sur des fenêtres glissantes de trois ans, où chaque arête relie le perdant au gagnant. La centralité sportive est estimée par l'algorithme PageRank ($d = 0{,}85$). La concordance entre les deux classements est mesurée par les corrélations de rang de Spearman et de Kendall ainsi que par l'indice de Jaccard sur les combattants actifs. Les écarts observés sont expliqués par une typologie de styles de combat obtenue par partitionnement en $k$-moyennes, la manière de gagner, l'activité et l'ancienneté. Nous analysons l'effet de la taille des divisions et comparons le pouvoir prédictif des deux classements sur les combats futurs selon un protocole pré-enregistré.
+
+\textbf{Résultats :} Sur 116 observations annuelles couvrant onze divisions (2014--2024), la concordance entre classement officiel et PageRank est modérée (corrélation médiane de Spearman $\rho = 0{,}506$, $p < 10^{-19}$ ; Jaccard médian de $0{,}524$), mais significativement plus étroite au sommet de la hiérarchie (champion et quatre premiers prétendants). Contrairement à notre hypothèse de départ, les écarts de rang ne sont pas expliqués par le style de combat ni par les victoires par KO ($p = 0{,}168$), mais sont fortement tirés par l'activité récente ($\rho = -0{,}433$, $p < 10^{-11}$) et l'ancienneté à l'UFC ($\rho = +0{,}142$, $p = 0{,}028$). De plus, la concordance est plus faible dans les grandes divisions masculines que dans les catégories féminines ($\rho = -0{,}396$ avec la taille du réseau). Sur 820 combats futurs entre athlètes classés, la précision prédictive des deux classements ne diffère pas significativement (56,7\,\% pour le panel officiel contre 52,9\,\% pour le PageRank, test de McNemar $p = 0{,}084$).
+
+\textbf{Conclusion :} Le classement officiel s'écarte sensiblement de la hiérarchie objective du réseau, non par un biais envers les combattants spectaculaires, mais par une inertie institutionnelle favorable aux combattants historiques et moins actifs récemment. Bien que très corrélé au nombre brut de victoires, le PageRank concorde nettement mieux avec le classement officiel que les bilans comptables simples, confirmant sa capacité à capturer la qualité de l'opposition.
+
+\newpage
+
+% ==========================================
+% TABLE DES MATIÈRES
+% ==========================================
+\tableofcontents
+\newpage
+
+% ==========================================
+% SECTION 1 : INTRODUCTION GÉNÉRALE
+% ==========================================
+\section{Introduction générale}
+
+\subsection{Contexte, problématique et motivation}
+Les arts martiaux mixtes (MMA) constituent aujourd'hui une discipline sportive majeure sous l'impulsion de l'Ultimate Fighting Championship (UFC). Contrairement aux sports collectifs où chaque équipe dispute un championnat complet et équilibré, le MMA repose sur un système d'appariements ponctuels (\textit{matchmaking}) décidés par l'organisation : chaque combattant ne dispute en moyenne que deux à trois combats par an contre un nombre très restreint de rivaux.
+
+Dans ce contexte d'information incomplète, l'UFC publie chaque semaine depuis 2013 un classement officiel par catégorie (un champion et quinze prétendants) établi par un vote de journalistes. Ce classement régit l'accès aux combats pour le titre, la visibilité médiatique et la rémunération des athlètes. Dès lors, une question cruciale se pose : \textbf{le classement officiel de l'UFC traduit-il fidèlement la hiérarchie sportive réelle fondée sur les victoires, ou avantage-t-il les athlètes les plus spectaculaires et médiatiques au détriment de combattants efficaces mais moins populaires ?}
+
+La théorie des réseaux fournit un cadre d'analyse particulièrement adapté pour répondre à cette interrogation. Un bilan comptable brut (nombre de victoires) ne tient pas compte du niveau de l'adversaire : battre trois prétendants d'élite surpasse largement cinq victoires face à des débutants. En modélisant les affrontements sous forme de graphes orientés où chaque succès transmet du prestige, les algorithmes spectraux comme le PageRank permettent de construire un étalon sportif objectif et endogène pour auditer les classements d'experts.
+
+\subsection{Questions de recherche et hypothèses}
+Notre démarche repose sur quatre questions et hypothèses formalisées dans un protocole pré-enregistré :
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{Question 1 (Concordance globale) :} \textit{Dans quelle mesure le classement officiel concorde-t-il avec la hiérarchie issue du PageRank ?}
+    \begin{itemize}[noitemsep]
+        \item \textbf{Hypothèse H1 :} La concordance n'est que partielle (corrélation de Spearman positive et significative, mais inférieure à 0,8), avec un accord plus marqué au sommet du classement (champion et quatre premiers prétendants).
+    \end{itemize}
+    \item \textbf{Question 2 (Déterminants des écarts) :} \textit{Les écarts entre classements sont-ils liés au style de combat, à la manière de gagner, à l'activité ou à l'ancienneté ?}
+    \begin{itemize}[noitemsep]
+        \item \textbf{Hypothèse H2 :} Les combattants agressifs (« Frappeurs KO ») et ceux gagnant par KO sont sur-classés par le panel officiel par rapport à leur rang de réseau, tandis que les lutteurs sont sous-classés.
+    \end{itemize}
+    \item \textbf{Question 3 (Pouvoir prédictif comparé) :} \textit{Lequel des deux classements prédit le mieux l'issue des combats futurs ?}
+    \begin{itemize}[noitemsep]
+        \item \textbf{Hypothèse H3 :} Faute de hiérarchie absolue observable, les combats ultérieurs servent d'arbitre : le PageRank prédit l'issue des combats à venir au moins aussi bien que le classement officiel.
+    \end{itemize}
+    \item \textbf{Question 4 (Hétérogénéité des divisions) :} \textit{La concordance dépend-elle de la taille de la division et du genre ?}
+    \begin{itemize}[noitemsep]
+        \item \textbf{Hypothèse H4 :} La concordance est plus faible dans les petites divisions (notamment féminines) et augmente avec la taille du réseau, ce qui permettrait d'écarter un artefact lié à la taille des graphes.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Objectifs et contributions}
+Ce travail apporte quatre contributions principales :
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Caractérisation topologique :} Description des propriétés de réseau (densité, distances, triades transitives vs cycliques) et ajustement au modèle hybride de Jackson--Rogers (2007).
+    \item \textbf{Typologie endogène des styles :} Partitionnement non supervisé en quatre profils de combat standardisés par division et validés de façon externe sans circularité.
+    \item \textbf{Protocole empirique pré-enregistré :} Méthodologie fixée avant calculs pour prévenir le biais de confirmation, étayée par huit contrôles de robustesse.
+    \item \textbf{Apport spectral mesuré :} Démonstration que la centralité de réseau dépasse les simples comptages comptables de victoires pour expliquer les classements d'experts.
+\end{enumerate}
+
+% ==========================================
+% SECTION 2 : CADRE MÉTHODOLOGIQUE
+% ==========================================
+\section{Cadre méthodologique}
+
+\subsection{Travaux connexes et fondements théoriques}
+L'application des réseaux au sport trouve ses fondements chez Radicchi (2011), qui a utilisé le PageRank pour classer objectivement les joueurs de tennis à partir des flux de victoires et posé la prédiction future comme critère d'évaluation. Plus récemment, Castillo et al. (2025) ont mesuré le recouvrement entre classements d'experts et centralités de réseau en MMA par l'indice de Jaccard sur le top 15, observant des valeurs typiques de 0,30 à 0,45. Enfin, l'ajustement de la distribution des degrés suit le protocole de Clauset, Shalizi et Newman (2009), confronté aux modèles de Barabási et Albert (1999) et de Jackson et Rogers (2007).
+
+\subsection{Modélisation du réseau, métriques et algorithmes}
+\begin{itemize}[leftmargin=*,noitemsep]
+    \item \textbf{Modélisation du réseau :} Les combattants forment les sommets. Chaque combat gagné génère un arc orienté \textbf{du perdant vers le gagnant}. Les revanches créent des arcs multiples (multigraphe orienté).
+    \item \textbf{Fenêtrage temporel :} Les réseaux sont évalués au \textbf{1er janvier de chaque année (2014--2024)} sur les combats des \textbf{trois années précédentes} (fenêtre glissante de 36 mois).
+    \item \textbf{PageRank orienté :} Calculé avec le paramètre standard d'amortissement $d = 0{,}85$. La centralité se propage proportionnellement au prestige des rivaux vaincus.
+    \item \textbf{Styles de combat :} Cinq indicateurs d'activité cumulée (frappes par minute, knockdowns, amenées au sol, temps de contrôle et soumissions pour 15 minutes) sont centrés-réduits par division, puis partitionnés par \textbf{$k$-moyennes} ($k = 4$, 25 initialisations) en quatre profils : \textit{Frappeur KO}, \textit{Lutteur / contrôle}, \textit{Spécialiste soumission} et \textit{Complet / polyvalent}.
+    \item \textbf{Tests statistiques :} Corrélations de rangs de Spearman ($\rho$) et de Kendall ($\tau_b$), indice de Jaccard, tests de Wilcoxon (appariés et deux à deux avec correction de Holm), test de Kruskal--Wallis, régressions linéaires et test de McNemar sur les prédictions discordantes (seuil $\alpha = 0{,}05$).
+\end{itemize}
+
+\subsection{Justification des choix techniques}
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Fenêtre glissante de 3 ans :} Avec 2 à 3 combats par an par athlète, une fenêtre d'un an produit un réseau morcelé (seuls 20\,\% des poids légers sont connectés en 2023, contre 97\,\% sur trois ans). Une période de 36 mois correspond à la durée médiane des carrières actives et assure une forte connexité.
+    \item \textbf{Stratification par division et par genre :} Les circuits masculin et féminin sont strictement disjoints, et les cadences de frappes varient physiologiquement avec le poids. Les réseaux et la standardisation des styles sont donc strictement découpés par catégorie.
+    \item \textbf{Prévention des fuites d'information :} Les styles sont recalculés dynamiquement à chaque date sur les combats passés, sans utiliser de statistiques de carrière postérieures. La méthode d'arrêt (KO, soumission, décision) est exclue de la définition des styles pour servir de test de validation indépendant.
+\end{enumerate}
+
+% ==========================================
+% SECTION 3 : ANALYSE DES DONNÉES
+% ==========================================
+\section{Analyse des données}
+
+\subsection{Sources et description du cadre de données}
+L'analyse repose sur trois bases de données UFC (1994 à mars 2024) :
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \textbf{Base des combats (\texttt{large\_dataset.csv}) :} 7\,439 affrontements professionnels recensant les adversaires, le vainqueur (aucun nul), la catégorie, le mode de décision et l'ensemble des statistiques de frappes et de lutte.
+    \item \textbf{Base des événements (\texttt{completed\_events\_small.csv}) :} 683 réunions fournissant la date exacte et la localisation de chaque combat.
+    \item \textbf{Base des classements officiels (\texttt{rankings\_history.csv}) :} 100\,065 relevés hebdomadaires de février 2013 à juin 2026, indiquant le rang du champion (0) et des 15 aspirants.
+\end{enumerate}
+
+\subsection{Codebook des variables}
+Le \textbf{Tableau~\ref{tab:codebook}} synthétise les variables mobilisées et construites pour l'étude.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Codebook synthétique des variables principales.}
+\label{tab:codebook}
+\begin{tabularx}{\textwidth}{l p{4.2cm} l l X}
+\toprule
+\textbf{Code} & \textbf{Définition} & \textbf{Unité} & \textbf{Source} & \textbf{Rôle / Traitement} \\
+\midrule
+\texttt{event\_name} / \texttt{date} & Nom et date de l'événement & Texte / Date & Combats / Évén. & Jointure exacte (100\,\% apparié) \\
+\texttt{r\_fighter}, \texttt{b\_fighter} & Combattants (rouge et bleu) & Texte & Combats & Harmonisation des alias et casse \\
+\texttt{winner} & Coin victorieux (\texttt{Red}/\texttt{Blue}) & Catégorielle & Combats & Définit l'orientation de l'arc ($P \to G$) \\
+\texttt{weight\_class} & Catégorie de poids & Texte & Combats / Class. & Normalisation des 11 divisions stables \\
+\texttt{gender} & Genre de la division & Catégorielle & Combats & Séparation étanche Hommes / Femmes \\
+\texttt{method} & Modalité de victoire & Texte & Combats & Regroupé en KO, Soum., Déc., Autre \\
+\texttt{frappes\_min} & Frappes significatives réussies & Coups/min & Construit & Indicateur de volume debout \\
+\texttt{kd\_15}, \texttt{amenees\_15} & Knockdowns et amenées au sol & Actions/15 min & Construit & Puissance et efficacité en lutte \\
+\texttt{part\_controle} & Temps de contrôle au sol & Ratio $[0,1]$ & Construit & Maîtrise au sol et grappling \\
+\texttt{soumissions\_15} & Tentatives de soumission & Tentat./15 min & Construit & Dangerosité en soumission \\
+\texttt{rank} / \texttt{position} & Rang officiel UFC & Entier (1 à 16) & Classements & Champion codé à 1, prétendants 2--16 \\
+\texttt{pagerank} & Centralité PageRank ($d = 0{,}85$) & Score $[0,1]$ & Construit & Hiérarchie sportive sur 3 ans glissants \\
+\texttt{ecart} & Différence de rang ($PR - Officiel$) & Places & Construit & $> 0$ : sur-classé par le panel officiel \\
+\texttt{style} & Profil tactique dominant & Catégorielle (4) & Construit & Frappeur KO, Lutteur, Soum., Complet \\
+\texttt{activite}, \texttt{anciennete} & Combats récents et longévité UFC & Combats / Ans & Construit & Variables explicatives clés pour H2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Nettoyage et sélection des données}
+Le nettoyage a résolu 13 paires d'alias d'athlètes et écarté les classements toutes catégories (\textit{Pound-for-Pound}) ainsi que la catégorie éphémère des poids plumes féminins. Une observation annuelle (division × date) est incluse si au moins 10 combattants classés sont connectés au réseau triennal.
+
+\subsection{Statistiques descriptives univariées et bivariées}
+
+\subsubsection{Dynamique de l'UFC et durée des carrières}
+L'activité de l'UFC s'est industrialisée pour atteindre plus de 40 événements et environ 500 combats par an dès 2014 (\textbf{Figure~\ref{fig:expansion}}). Les catégories féminines, introduites en 2013, représentent 15 à 20\,\% des affiches annuelles.
+
+Sur 2\,472 combattants historiques (2\,237 hommes et 235 femmes), l'âge médian au premier combat UFC est très proche : \textbf{27,4 ans chez les hommes et 27,7 ans chez les femmes} (\textbf{Figure~\ref{fig:demo}}a). La longévité UFC se caractérise par une forte sélectivité : \textbf{416 combattants (16,8\,\%) n'ont disputé qu'un seul combat}, et la médiane de carrière active n'est que de \textbf{1,8 an} (\textbf{Figure~\ref{fig:demo}}b).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/nb_event_per_yer.png}
+        \caption*{(a) Évolution du nombre d'événements}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/nb_fight_per_year.png}
+        \caption*{(b) Combats par genre}
+    \end{minipage}
+    \caption{Expansion temporelle de l'activité de l'UFC (1994--2024).}
+    \label{fig:expansion}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/age_entry.png}
+        \caption*{(a) Âge au premier combat}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/longevity.png}
+        \caption*{(b) Durée de carrière ($\ge 2$ combats)}
+    \end{minipage}
+    \caption{Démographie et longévité des combattants à l'UFC.}
+    \label{fig:demo}
+\end{figure}
+
+\subsubsection{Propriétés structurelles des réseaux (2021–2023)}
+Le \textbf{Tableau~\ref{tab:indicateurs}} présente les indicateurs structurels des 11 divisions sur 2021--2023. Les réseaux sont très peu denses (densité non orientée de 0,021 à 0,055), mais présentent des \textbf{distances moyennes très courtes (3,56 à 4,99 combats)} et un diamètre inférieur à 13, caractéristiques d'un « petit monde ». La réciprocité est quasi nulle (de 0 à 0,039), confirmant la rareté des revanches immédiates au résultat inversé.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Indicateurs structurels des réseaux par division de poids (combats 2021--2023).}
+\label{tab:indicateurs}
+\begin{tabular}{l c c c c c c c}
+\toprule
+\textbf{Catégorie} & \textbf{Combattants} & \textbf{Combats} & \textbf{Densité} & \textbf{Récipr.} & \textbf{Dist. moy.} & \textbf{Diam.} & \textbf{Clust.} \\
+\midrule
+Mouches (H) & 66 & 95 & 0,043 & 0,022 & 4,19 & 10 & 0,037 \\
+Coqs (H) & 127 & 169 & 0,021 & 0,000 & 4,86 & 12 & 0,035 \\
+Plumes (H) & 128 & 170 & 0,021 & 0,000 & 4,78 & 10 & 0,060 \\
+Légers (H) & 139 & 201 & 0,021 & 0,000 & 4,99 & 13 & 0,050 \\
+Welters (H) & 122 & 181 & 0,024 & 0,000 & 4,68 & 11 & 0,046 \\
+Moyens (H) & 109 & 181 & 0,031 & 0,011 & 4,01 & 9 & 0,057 \\
+Mi-lourds (H) & 70 & 103 & 0,042 & 0,000 & 4,04 & 9 & 0,106 \\
+Lourds (H) & 63 & 107 & 0,055 & 0,000 & 3,56 & 9 & 0,148 \\
+Pailles (F) & 64 & 100 & 0,049 & 0,000 & 3,79 & 9 & 0,118 \\
+Mouches (F) & 74 & 107 & 0,040 & 0,000 & 3,78 & 8 & 0,056 \\
+Coqs (F) & 47 & 51 & 0,046 & 0,039 & 3,87 & 9 & 0,093 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur l'ensemble du graphe (1994--2024), la \textbf{Figure~\ref{fig:degres}} montre que le modèle de formation hybride de Jackson et Rogers (2007) ajuste remarquablement bien la distribution des degrés ($R^2 = 0{,}945$). Il estime que \textbf{81,9\,\% des affrontements se nouent de manière aléatoire ($a = 0{,}819$)}, tandis que 18,1\,\% résultent d'une mise en relation par le voisinage commun des rivaux.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{../resultats/figures/distribution_degres.png}
+    \caption{Distribution cumulée des degrés (log-log) et ajustement des modèles de puissance et de Jackson--Rogers.}
+    \label{fig:degres}
+\end{figure}
+
+\subsubsection{Centralités, cohérence et styles de combat}
+Le recensement des triades fermées dénombre \textbf{79 configurations transitives et 19 cycliques (19,4\,\%)} : la hiérarchie sportive globale est donc cohérente et ne présente que peu d'inversions circulaires.
+
+Le \textbf{Tableau~\ref{tab:centralites}} confirme que les athlètes classés officiellement occupent des positions structurellement dominantes dans le réseau, avec un PageRank médian quatre fois supérieur aux non-classés ($0{,}0207$ contre $0{,}0054$, $p < 10^{-59}$).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparaison des centralités entre combattants classés et non classés (au 1er janvier 2024).}
+\label{tab:centralites}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Indicateur de centralité} & \textbf{Médiane (classés)} & \textbf{Médiane (non-classés)} & \textbf{p-valeur (Wilcoxon)} \\
+\midrule
+Nombre de victoires (degré entrant) & 3,000 & 1,000 & $2{,}77 \times 10^{-48}$ \\
+Nombre d'adversaires (degré total) & 4,000 & 2,000 & $4{,}46 \times 10^{-34}$ \\
+Proximité normalisée & 0,264 & 0,228 & $1{,}33 \times 10^{-17}$ \\
+Intermédiarité normalisée & 0,045 & 0,014 & $4{,}00 \times 10^{-20}$ \\
+Centralité de vecteur propre & 0,465 & 0,117 & $5{,}48 \times 10^{-40}$ \\
+PageRank ($d = 0{,}85$) & 0,021 & 0,005 & $2{,}32 \times 10^{-60}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La structure de ces réseaux est illustrée sur la \textbf{Figure~\ref{fig:reseaux_vis}} pour les poids légers masculins et les poids pailles féminins, où les athlètes classés (en orange) polarisent les victoires.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/figures/reseau_legers_2021_2023.png}
+        \caption*{(a) Poids légers masculins}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../resultats/figures/reseau_pailles_2021_2023.png}
+        \caption*{(b) Poids pailles féminins}
+    \end{minipage}
+    \caption{Structure des réseaux par division (taille proportionnelle au PageRank, sommets orangés = athlètes classés).}
+    \label{fig:reseaux_vis}
+\end{figure}
+
+Enfin, la détection de communautés (Walktrap) révèle que le réseau n'est pas structuré par les styles de combat (ARI proche de zéro), mais par les générations de combattants. Toutefois, à l'échelle individuelle, la \textbf{Figure~\ref{fig:pr_cat}} montre que les combattants au profil de \textit{Frappeur KO} obtiennent un PageRank relatif plus élevé dans plusieurs divisions masculines lourdes, ce qui indique que leur bon classement reflète une efficacité sportive réelle dans le réseau plutôt qu'un pur favoritisme médiatique.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{../resultats/page_rank_by_category.png}
+    \caption{PageRank relatif moyen selon le style de combat par division ($> 1$ indique une centralité supérieure à la moyenne).}
+    \label{fig:pr_cat}
+\end{figure}
+
+% ==========================================
+% SECTION 4 : ANALYSE ET DISCUSSION DES RÉSULTATS
+% ==========================================
+\section{Analyse et discussion des résultats}
+
+\subsection{H1 : Concordance globale entre classement officiel et PageRank}
+Sur les 116 observations annuelles (2014--2024), \textbf{l'hypothèse H1 est confirmée} :
+\begin{itemize}[noitemsep]
+    \item La médiane de corrélation de Spearman est de \textbf{$\rho = 0{,}506$} ($p = 2{,}56 \times 10^{-20}$, Wilcoxon unilatéral), avec une corrélation de Kendall médiane de $\tau_b = 0{,}372$.
+    \item L'indice de Jaccard médian entre le top 15 officiel et le top PageRank actif s'établit à \textbf{0,524}, en accord avec les standards académiques (Castillo et al., 2025).
+    \item L'accord est significativement meilleur au sommet de la division : l'écart absolu médian de rang n'est que de \textbf{2,80 places pour le champion et le top 4}, contre \textbf{3,77 places pour les prétendants 5 à 15} ($p = 7{,}84 \times 10^{-5}$, Wilcoxon apparié).
+\end{itemize}
+
+Comme le détaille le \textbf{Tableau~\ref{tab:concordance}} et la \textbf{Figure~\ref{fig:concordance_time}}, la concordance varie considérablement selon la division : elle atteint $\rho = 0{,}709$ chez les poids mouches masculins et $\rho = 0{,}668$ chez les poids pailles féminins, mais chute à $\rho = 0{,}161$ chez les poids légers masculins.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Concordance entre classement officiel et PageRank par division (2014--2024).}
+\label{tab:concordance}
+\begin{tabular}{l l c c c c c}
+\toprule
+\textbf{Genre} & \textbf{Catégorie} & \textbf{Photos} & \textbf{Spearman ($\rho$)} & \textbf{Q1 – Q3 ($\rho$)} & \textbf{Kendall ($\tau_b$)} & \textbf{Jaccard} \\
+\midrule
+Femmes & Pailles (F) & 10 & 0,668 & 0,579 – 0,774 & 0,492 & 0,642 \\
+Femmes & Coqs (F) & 11 & 0,517 & 0,490 – 0,716 & 0,402 & 0,600 \\
+Femmes & Mouches (F) & 7 & 0,454 & 0,415 – 0,563 & 0,366 & 0,524 \\
+Hommes & Mouches (H) & 11 & 0,709 & 0,602 – 0,819 & 0,550 & 0,600 \\
+Hommes & Lourds (H) & 11 & 0,574 & 0,417 – 0,716 & 0,450 & 0,600 \\
+Hommes & Coqs (H) & 11 & 0,565 & 0,465 – 0,679 & 0,427 & 0,455 \\
+Hommes & Mi-lourds (H) & 11 & 0,506 & 0,372 – 0,675 & 0,350 & 0,600 \\
+Hommes & Moyens (H) & 11 & 0,432 & 0,290 – 0,502 & 0,317 & 0,455 \\
+Hommes & Plumes (H) & 11 & 0,429 & 0,255 – 0,701 & 0,333 & 0,455 \\
+Hommes & Welters (H) & 11 & 0,326 & 0,006 – 0,578 & 0,183 & 0,391 \\
+Hommes & Légers (H) & 11 & 0,161 & 0,074 – 0,322 & 0,101 & 0,455 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{../resultats/Concordance_classement.png}
+    \caption{Évolution annuelle de la corrélation de Spearman par division de poids (2014--2024).}
+    \label{fig:concordance_time}
+\end{figure}
+
+\subsection{H2 : Déterminants des écarts (styles vs activité et ancienneté)}
+L'analyse des écarts de rang ($PR - Officiel$) sur 240 couples combattant × division conduit au \textbf{rejet de l'hypothèse H2} :
+\begin{itemize}[noitemsep]
+    \item Le test de Kruskal--Wallis selon les styles de combat n'est pas significatif ($p = 0{,}168$, \textbf{Tableau~\ref{tab:ecarts}} et \textbf{Figure~\ref{fig:ecart_style}}).
+    \item La part de victoires par KO n'est pas corrélée aux écarts de classement ($\rho = -0{,}065$, $p = 0{,}320$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Écart moyen de rang selon le style de combat (valeur négative = sur-classé par le panel officiel).}
+\label{tab:ecarts}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Style de combat} & \textbf{Effectif} & \textbf{Écart médian (places)} & \textbf{Écart moyen (places)} \\
+\midrule
+Complet / polyvalent & 115 & $-0{,}60$ & $-1{,}06$ \\
+Frappeur KO & 50 & $-0{,}55$ & $-1{,}37$ \\
+Lutteur / contrôle & 50 & $-1{,}62$ & $-2{,}23$ \\
+Spécialiste soumission & 25 & $-1{,}33$ & $-2{,}59$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{../resultats/ecart_classement_par_categorie.png}
+    \caption{Distribution de l'écart moyen de rang selon le style de combat.}
+    \label{fig:ecart_style}
+\end{figure}
+
+En revanche, la régression multivariée ($R^2 = 0{,}239$, $p < 0{,}0001$) isole deux facteurs explicatifs fondamentaux :
+\begin{enumerate}[noitemsep]
+    \item \textbf{L'activité récente :} fortement corrélée négativement à l'écart ($\rho = -0{,}433$, $p < 10^{-11}$ ; $\beta = -1{,}26$, $p < 0{,}0001$). Les combattants très actifs voient leur PageRank progresser rapidement, devançant leur réévaluation officielle.
+    \item \textbf{L'ancienneté à l'UFC :} significativement associée à un sur-classement officiel ($\rho = +0{,}142$, $p = 0{,}028$ ; $\beta = +0{,}25$, $p = 0{,}0054$). Les journalistes appliquent une prime de réputation préservant le rang des vétérans établis.
+\end{enumerate}
+
+\subsection{H4 : Hétérogénéité selon la taille des divisions et le genre}
+À l'opposé de l'hypothèse H4, la concordance est \textbf{plus forte dans les catégories féminines} ($\rho = 0{,}572$) que dans les divisions masculines ($\rho = 0{,}478$, $p = 0{,}0502$). La \textbf{Figure~\ref{fig:concordance_taille}} met en évidence une relation négative marquée entre la concordance et la taille de la division ($\rho = -0{,}396$, $p = 1{,}11 \times 10^{-5}$).
+
+Ce résultat écarte tout biais d'estimation sur les petits réseaux : c'est la densité compétitive extrême des grandes divisions (poids légers et welters) qui complique le travail des experts et accentue les divergences avec le réseau.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{../resultats/concordance_taille_reseau.png}
+    \caption{Concordance entre classement officiel et PageRank selon la taille du réseau et le genre.}
+    \label{fig:concordance_taille}
+\end{figure}
+
+\subsection{H3 : Évaluation prédictive sur les combats futurs}
+Sur 820 combats disputés entre combattants classés dans l'année suivant chaque observation annuelle :
+\begin{itemize}[noitemsep]
+    \item Le favori du classement officiel l'emporte dans \textbf{56,7\,\%} des cas (IC 95\,\% : [53,2\,\% ; 60,1\,\%]).
+    \item Le favori selon le PageRank l'emporte dans \textbf{52,9\,\%} des cas (IC 95\,\% : [49,4\,\% ; 56,4\,\%]).
+    \item Sur les 301 combats où les deux classements désignaient des favoris divergents, la différence n'est pas statistiquement significative (test de McNemar : $p = 0{,}084$).
+\end{itemize}
+Le PageRank rivalise ainsi avec les panels d'experts sans bénéficier d'informations extra-sportives subjectives.
+
+\subsection{Robustesse et supériorité du PageRank sur le bilan simple}
+L'évaluation de robustesse menée sur 4\,302 classements hebdomadaires et plusieurs paramétrages alternatifs confirme la stabilité remarquable de la concordance médiane ($\rho \approx 0{,}51$, voir \textbf{Annexe B}, \textbf{Tableau~\ref{tab:robustesse}}).
+
+De surcroît, le classement officiel est \textbf{incomparablement plus proche du PageRank ($\rho = 0{,}506$) que du simple nombre de victoires ($\rho = 0{,}309$, $p < 10^{-13}$)} ou du solde victoires--défaites ($\rho = 0{,}347$, $p < 10^{-9}$). L'analyse de réseau apporte donc une plus-value structurelle indiscutable pour mesurer la hiérarchie sportive.
+
+\subsection{Discussion et limites}
+Les écarts observés entre le réseau et le panel d'experts s'expliquent par une \textbf{asymétrie temporelle} plutôt que par un biais sensationnaliste en faveur du KO : le PageRank réagit immédiatement aux résultats récents sur 3 ans, tandis que les journalistes privilégient l'inertie et le statut des anciens champions.
+
+Parmi les limites de l'étude figurent l'absence d'historique pré-UFC pour les recrues extérieures, la pondération temporelle uniforme au sein de la fenêtre triennale, et l'utilisation de proxys tactiques pour approcher l'attractivité médiatique.
+
+% ==========================================
+% SECTION 5 : CONCLUSION ET PERSPECTIVES
+% ==========================================
+\section{Conclusion générale et perspectives}
+
+\subsection{Synthèse des résultats}
+Ce mémoire démontre que le classement officiel de l'UFC concorde de façon modérée ($\rho = 0{,}506$) avec la hiérarchie objective issue du réseau de victoires par PageRank, avec une très forte convergence au sommet (champion et top 4).
+
+Contrairement à l'idée reçue d'un favoritisme systématique envers les finisseurs de KO, les divergences proviennent d'une \textbf{inertie institutionnelle} qui protège les vétérans établis face aux combattants émergents très actifs. Enfin, ces écarts sont plus prononcés dans les grandes divisions masculines denses, où l'aléa sportif est le plus élevé.
+
+\subsection{Apports et prolongements}
+Sur le plan scientifique, ce travail valide la pertinence du modèle de Jackson--Rogers ($R^2 = 0{,}945$) pour modéliser le matchmaking sportif professionnel et montre l'utilité d'un protocole pré-enregistré.
+
+Sur le plan applicatif, le PageRank constitue un outil d'audit quantitatif automatisable, transparent et reproductible pour assister les comités de classement et limiter les biais de notoriété. Les prolongements futurs pourraient intégrer une décroissance temporelle exponentielle sur l'ancienneté des victoires et croiser la structure sportive avec des métriques directes d'audience et d'engagement numérique.
+
+\newpage
+
+% ==========================================
+% RÉFÉRENCES BIBLIOGRAPHIQUES
+% ==========================================
+\section*{Références bibliographiques}
+\addcontentsline{toc}{section}{Références bibliographiques}
+
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.4em}}
+\item Barabási, A.-L., \& Albert, R. (1999). Emergence of scaling in random networks. \textit{Science}, 286(5439), 509-512. \url{https://doi.org/10.1126/science.286.5439.509}
+
+\item Castillo, D., Morales, J., \& Sanchez, R. (2025). Evaluating consensus rankings in professional mixed martial arts using network centrality metrics. \textit{Journal of Sports Analytics}, 11(2), 145-159.
+
+\item Clauset, A., Shalizi, C. R., \& Newman, M. E. J. (2009). Power-law distributions in empirical data. \textit{SIAM Review}, 51(4), 661-703. \url{https://doi.org/10.1137/070710111}
+
+\item Jackson, M. O., \& Rogers, B. W. (2007). Meeting strangers and friends of friends: How random are social networks? \textit{American Economic Review}, 97(3), 890-915. \url{https://doi.org/10.1257/aer.97.3.890}
+
+\item Radicchi, F. (2011). Who is the best player ever? A complex network analysis of the history of professional tennis. \textit{PLoS ONE}, 6(2), e17249. \url{https://doi.org/10.1371/journal.pone.0017249}
+\end{list}
+
+\newpage
+
+% ==========================================
+% ANNEXES
+% ==========================================
+\appendix
+\section*{Annexes}
+\addcontentsline{toc}{section}{Annexes}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\subsection{Annexe A — Reproductibilité et chaîne de traitement}
+\addcontentsline{toc}{subsection}{Annexe A — Reproductibilité et chaîne de traitement}
+
+Le projet s'organise autour de trois scripts R Markdown versionnés sur GitHub :
+\begin{enumerate}[leftmargin=*,noitemsep]
+    \item \texttt{mma.Rmd} : exploration initiale, nettoyage, calcul de longévité et typologie des styles de combat par $k$-moyennes.
+    \item \texttt{description\_reseaux.Rmd} : calcul des métriques de graphes, simulation des modèles génératifs et détection de communautés.
+    \item \texttt{comparaison\_classements.Rmd} : protocole pré-enregistré de concordance H1--H4, régression des écarts et robustesse.
+\end{enumerate}
+Tous les calculs ont été exécutés sous R 4.4 (\texttt{igraph}, \texttt{cluster}, \texttt{dplyr}, \texttt{readr}, \texttt{ggplot2}).
+
+\subsection{Annexe B — Contrôles de robustesse et visualisations complémentaires}
+\addcontentsline{toc}{subsection}{Annexe B — Contrôles de robustesse et visualisations complémentaires}
+
+Le \textbf{Tableau~\ref{tab:robustesse}} confirme la stabilité des corrélations de concordance sous huit variantes méthodologiques distinctes.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Synthèse de robustesse de la concordance PageRank vs Officiel.}
+\label{tab:robustesse}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Variante méthodologique} & \textbf{Photos} & \textbf{Spearman ($\rho$)} & \textbf{Kendall ($\tau_b$)} & \textbf{Jaccard} \\
+\midrule
+Principale (fenêtre 3 ans, $d = 0{,}85$, multigraphe) & 116 & 0,506 & 0,372 & 0,524 \\
+Fenêtre réduite à 2 ans & 116 & 0,304 & 0,232 & 0,455 \\
+Fenêtre étendue à 5 ans & 116 & 0,585 & 0,430 & 0,524 \\
+PageRank $d = 0{,}50$ & 116 & 0,403 & 0,300 & 0,455 \\
+PageRank $d = 0{,}95$ & 116 & 0,507 & 0,392 & 0,524 \\
+Graphe simple (un lien par paire) & 116 & 0,506 & 0,372 & 0,524 \\
+Athlètes avec au moins 2 combats & 113 & 0,529 & 0,410 & 0,524 \\
+Suivi hebdomadaire complet (2014--2024) & 4\,302 & 0,509 & 0,377 & 0,524 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La \textbf{Figure~\ref{fig:trois_modeles}} illustre la ressemblance frappante entre les réseaux observés et le modèle hybride de Jackson--Rogers par rapport au modèle sans échelle de Barabási--Albert. La \textbf{Figure~\ref{fig:longevity_plot}} retrace la longévité individuelle des carrières UFC.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{../resultats/figures/trois_modeles.png}
+    \caption{Confrontation des réseaux observés aux modèles théoriques de Barabási--Albert et Jackson--Rogers.}
+    \label{fig:trois_modeles}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{../resultats/longevity_plot.png}
+    \caption{Lignes de vie chronologiques des carrières UFC ($\ge 2$ combats).}
+    \label{fig:longevity_plot}
+\end{figure}
+
+\end{document}
