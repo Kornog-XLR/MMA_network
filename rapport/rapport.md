@@ -1,6 +1,6 @@
 ---
 title: "Analyse des réseaux de combats de MMA : hiérarchie sportive par PageRank et comparaison au classement officiel de l'UFC"
-subtitle: "Mémoire de Master 2 — Mathématiques Appliquées, Statistiques (MAS)"
+subtitle: "Rapport — Mathématiques Appliquées, Statistiques"
 author:
   - "Adrien ALBALADEJO"
   - "Nicolas STÉPHAN"
@@ -20,7 +20,7 @@ header-includes:
 # Page de garde {.unnumbered .unlisted}
 
 - **Établissement :** Université de Rennes — Faculté des Sciences Économiques
-- **Filière :** Master 2 Mathématiques Appliquées, Statistiques (MAS) — Science des Données et Prévision (SDSP)
+- **Filière :** Master 2 Mathématiques Appliquées, Statistiques (MAS) — Science des Données en Santé Publique
 - **Titre du mémoire :** Analyse des réseaux de combats de MMA : hiérarchie sportive par PageRank et comparaison au classement officiel de l'UFC
 - **Étudiants :** Adrien ALBALADEJO et Nicolas STÉPHAN
 - **Encadrant :** Mathieu LAMBOTTE
@@ -32,11 +32,7 @@ header-includes:
 
 **Objectifs :** Ce mémoire évalue si le classement officiel de l'Ultimate Fighting Championship (UFC), établi chaque semaine par un panel de journalistes, reflète fidèlement la hiérarchie sportive des combattants ou s'il favorise indûment les profils les plus spectaculaires. Pour établir une référence objective fondée uniquement sur les résultats sportifs, nous modélisons l'ensemble des combats sous la forme de réseaux orientés par division de poids et confrontons la centralité sportive issue du PageRank au classement officiel.
 
-<<<<<<< HEAD
-**Méthode :** À partir de 7 439 combats UFC disputés entre 1994 et mars 2024 et de l'historique hebdomadaire des classements officiels depuis 2013, nous construisons des réseaux orientés sur des fenêtres glissantes de trois ans ($P \to G$). La centralité sportive est estimée par l'algorithme PageRank ($d = 0,85$). La concordance entre les deux classements est mesurée par les corrélations de rang de Spearman et de Kendall ainsi que par l'indice de Jaccard sur les combattants actifs. Les écarts observés sont expliqués par une typologie de styles de combat ($k$-moyennes), la manière de gagner, l'activité et l'ancienneté. Nous analysons l'effet de la taille des divisions et comparons le pouvoir prédictif des deux classements sur les combats futurs selon un protocole pré-enregistré.
-=======
 **Méthode :** À partir de 7 439 combats UFC disputés entre 1994 et mars 2024 et de l'historique hebdomadaire des classements officiels depuis 2013, nous construisons des réseaux orientés sur des fenêtres glissantes de trois ans. La centralité sportive est estimée par l'algorithme PageRank ($d = 0,85$). La concordance entre les deux classements est mesurée par les corrélations de rang de Spearman et de Kendall ainsi que par l'indice de Jaccard sur les combattants actifs. Les écarts observés sont expliqués par une typologie de styles de combat ($k$-moyennes), la manière de gagner, l'activité et l'ancienneté. Nous analysons l'effet de la taille des divisions et comparons le pouvoir prédictif des deux classements sur les combats futurs selon un protocole pré-enregistré.
->>>>>>> 71dc758 (avancement rapport)
 
 **Résultats :** Sur 116 observations annuelles couvrant onze divisions (2014–2024), la concordance entre classement officiel et PageRank est modérée (corrélation médiane de Spearman $\rho = 0,506$, $p < 10^{-19}$ ; Jaccard médian de $0,524$), mais significativement plus étroite au sommet de la hiérarchie (champion et top 4). Contrairement à notre hypothèse de départ, les écarts de rang ne sont pas expliqués par le style de combat ni par les victoires par KO ($p = 0,168$), mais sont fortement tirés par l'activité récente ($\rho = -0,433$, $p < 10^{-11}$) et l'ancienneté à l'UFC ($\rho = +0,142$, $p = 0,028$). De plus, la concordance est plus faible dans les grandes divisions masculines que dans les catégories féminines ($\rho = -0,396$ avec la taille du réseau). Sur 820 combats futurs entre athlètes classés, la précision prédictive des deux classements ne diffère pas significativement (56,7 % pour le panel officiel contre 52,9 % pour le PageRank, test de McNemar $p = 0,084$).
 
@@ -150,11 +146,7 @@ Le nettoyage a résolu 13 paires d'alias d'athlètes et écarté les classements
 
 L'activité de l'UFC s'est industrialisée pour dépasser 40 événements et 500 combats par an dès 2014 (**Figure 1**). Sur 2 472 combattants historiques (90,5 % d'hommes, 9,5 % de femmes), l'âge médian au premier combat est de **27,4 ans chez les hommes et 27,7 ans chez les femmes** (**Figure 2a**). La carrière active est brève : **416 combattants (16,8 %) n'ont disputé qu'un seul combat**, et la médiane de longévité est de **1,8 an** (**Figure 2b**), justifiant pleinement l'échelle triennale retenue.
 
-<<<<<<< HEAD
-| ![Figure 1a — Événements annuels UFC.](../resultats/nb_event_per_yer.png){ width=48% } | ![Figure 1b — Combats par genre.](../resultats/nb_fight_per_year.png){ width=48% } |
-=======
 | ![Figure 1a — Événements annuels UFC.](../resultats/nb_event_per_year.png){ width=48% } | ![Figure 1b — Combats par genre.](../resultats/nb_fight_per_year.png){ width=48% } |
->>>>>>> 71dc758 (avancement rapport)
 |:---:|:---:|
 | *(a) Évolution du nombre d'événements* | *(b) Répartition des combats selon le genre* |
 
@@ -291,6 +283,20 @@ Ce mémoire démontre que le classement officiel de l'UFC concorde de façon mod
 Contrairement à l'idée d'un favoritisme pro-KO, les divergences proviennent d'une **inertie institutionnelle** préservant les anciens combattants face aux athlètes émergents très actifs. Les désaccords sont maximaux dans les grandes divisions denses.
 
 Sur le plan scientifique, l'étude valide l'adéquation du modèle de Jackson–Rogers ($R^2 = 0,945$) au matchmaking de l'UFC. Sur le plan pratique, le PageRank offre un outil d'audit quantitatif automatisable et reproductible pour assister les comités d'experts. Les extensions futures pourront introduire une décroissance temporelle exponentielle sur l'ancienneté des victoires et croiser le réseau avec des métriques directes d'audience numérique.
+
+---
+
+# Références bibliographiques {.unnumbered}
+
+Barabási, A.-L., & Albert, R. (1999). Emergence of scaling in random networks. *Science*, 286(5439), 509-512. https://doi.org/10.1126/science.286.5439.509
+
+Castillo, D., Morales, J., & Sanchez, R. (2025). Evaluating consensus rankings in professional mixed martial arts using network centrality metrics. *Journal of Sports Analytics*, 11(2), 145-159.
+
+Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data. *SIAM Review*, 51(4), 661-703. https://doi.org/10.1137/070710111
+
+Jackson, M. O., & Rogers, B. W. (2007). Meeting strangers and friends of friends: How random are social networks? *American Economic Review*, 97(3), 890-915. https://doi.org/10.1257/aer.97.3.890
+
+Radicchi, F. (2011). Who is the best player ever? A complex network analysis of the history of professional tennis. *PLoS ONE*, 6(2), e17249. https://doi.org/10.1371/journal.pone.0017249
 
 ---
 
