@@ -32,7 +32,11 @@ header-includes:
 
 **Objectifs :** Ce mémoire évalue si le classement officiel de l'Ultimate Fighting Championship (UFC), établi chaque semaine par un panel de journalistes, reflète fidèlement la hiérarchie sportive des combattants ou s'il favorise indûment les profils les plus spectaculaires. Pour établir une référence objective fondée uniquement sur les résultats sportifs, nous modélisons l'ensemble des combats sous la forme de réseaux orientés par division de poids et confrontons la centralité sportive issue du PageRank au classement officiel.
 
+<<<<<<< HEAD
 **Méthode :** À partir de 7 439 combats UFC disputés entre 1994 et mars 2024 et de l'historique hebdomadaire des classements officiels depuis 2013, nous construisons des réseaux orientés sur des fenêtres glissantes de trois ans ($P \to G$). La centralité sportive est estimée par l'algorithme PageRank ($d = 0,85$). La concordance entre les deux classements est mesurée par les corrélations de rang de Spearman et de Kendall ainsi que par l'indice de Jaccard sur les combattants actifs. Les écarts observés sont expliqués par une typologie de styles de combat ($k$-moyennes), la manière de gagner, l'activité et l'ancienneté. Nous analysons l'effet de la taille des divisions et comparons le pouvoir prédictif des deux classements sur les combats futurs selon un protocole pré-enregistré.
+=======
+**Méthode :** À partir de 7 439 combats UFC disputés entre 1994 et mars 2024 et de l'historique hebdomadaire des classements officiels depuis 2013, nous construisons des réseaux orientés sur des fenêtres glissantes de trois ans. La centralité sportive est estimée par l'algorithme PageRank ($d = 0,85$). La concordance entre les deux classements est mesurée par les corrélations de rang de Spearman et de Kendall ainsi que par l'indice de Jaccard sur les combattants actifs. Les écarts observés sont expliqués par une typologie de styles de combat ($k$-moyennes), la manière de gagner, l'activité et l'ancienneté. Nous analysons l'effet de la taille des divisions et comparons le pouvoir prédictif des deux classements sur les combats futurs selon un protocole pré-enregistré.
+>>>>>>> 71dc758 (avancement rapport)
 
 **Résultats :** Sur 116 observations annuelles couvrant onze divisions (2014–2024), la concordance entre classement officiel et PageRank est modérée (corrélation médiane de Spearman $\rho = 0,506$, $p < 10^{-19}$ ; Jaccard médian de $0,524$), mais significativement plus étroite au sommet de la hiérarchie (champion et top 4). Contrairement à notre hypothèse de départ, les écarts de rang ne sont pas expliqués par le style de combat ni par les victoires par KO ($p = 0,168$), mais sont fortement tirés par l'activité récente ($\rho = -0,433$, $p < 10^{-11}$) et l'ancienneté à l'UFC ($\rho = +0,142$, $p = 0,028$). De plus, la concordance est plus faible dans les grandes divisions masculines que dans les catégories féminines ($\rho = -0,396$ avec la taille du réseau). Sur 820 combats futurs entre athlètes classés, la précision prédictive des deux classements ne diffère pas significativement (56,7 % pour le panel officiel contre 52,9 % pour le PageRank, test de McNemar $p = 0,084$).
 
@@ -146,7 +150,11 @@ Le nettoyage a résolu 13 paires d'alias d'athlètes et écarté les classements
 
 L'activité de l'UFC s'est industrialisée pour dépasser 40 événements et 500 combats par an dès 2014 (**Figure 1**). Sur 2 472 combattants historiques (90,5 % d'hommes, 9,5 % de femmes), l'âge médian au premier combat est de **27,4 ans chez les hommes et 27,7 ans chez les femmes** (**Figure 2a**). La carrière active est brève : **416 combattants (16,8 %) n'ont disputé qu'un seul combat**, et la médiane de longévité est de **1,8 an** (**Figure 2b**), justifiant pleinement l'échelle triennale retenue.
 
+<<<<<<< HEAD
 | ![Figure 1a — Événements annuels UFC.](../resultats/nb_event_per_yer.png){ width=48% } | ![Figure 1b — Combats par genre.](../resultats/nb_fight_per_year.png){ width=48% } |
+=======
+| ![Figure 1a — Événements annuels UFC.](../resultats/nb_event_per_year.png){ width=48% } | ![Figure 1b — Combats par genre.](../resultats/nb_fight_per_year.png){ width=48% } |
+>>>>>>> 71dc758 (avancement rapport)
 |:---:|:---:|
 | *(a) Évolution du nombre d'événements* | *(b) Répartition des combats selon le genre* |
 
