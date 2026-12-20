@@ -294,20 +294,6 @@ Sur le plan scientifique, l'étude valide l'adéquation du modèle de Jackson–
 
 ---
 
-# Références bibliographiques {.unnumbered}
-
-Barabási, A.-L., & Albert, R. (1999). Emergence of scaling in random networks. *Science*, 286(5439), 509-512. https://doi.org/10.1126/science.286.5439.509
-
-Castillo, D., Morales, J., & Sanchez, R. (2025). Evaluating consensus rankings in professional mixed martial arts using network centrality metrics. *Journal of Sports Analytics*, 11(2), 145-159.
-
-Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data. *SIAM Review*, 51(4), 661-703. https://doi.org/10.1137/070710111
-
-Jackson, M. O., & Rogers, B. W. (2007). Meeting strangers and friends of friends: How random are social networks? *American Economic Review*, 97(3), 890-915. https://doi.org/10.1257/aer.97.3.890
-
-Radicchi, F. (2011). Who is the best player ever? A complex network analysis of the history of professional tennis. *PLoS ONE*, 6(2), e17249. https://doi.org/10.1371/journal.pone.0017249
-
----
-
 # Annexes {.unnumbered}
 
 ## Annexe A — Reproductibilité et chaîne de traitement {.unnumbered}
