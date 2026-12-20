@@ -157,8 +157,8 @@ L'évaluation sportive par les réseaux s'appuie sur les travaux pionniers de Ra
 
 \subsection{Justification des choix techniques}
 \begin{enumerate}[leftmargin=*,noitemsep]
-    \item \textbf{Fenêtre de 3 ans :} Avec 2 à 3 combats par an par athlète, une fenêtre d'un an produit un réseau morcelé, seuls 20\,\% des poids légers sont connectés en 2023, contre 97\,\% sur trois ans. Une période de 36 mois correspond à la durée médiane des carrières actives et assure une forte connexité.
-    \item \textbf{Stratification par division :} Les circuits masculin et féminin sont disjoints, et les cadences de frappes varient avec le poids. Les réseaux et styles sont donc découpés et séparés par catégorie, de manière à ce que chaque catégorie forme une composante connexe.
+    \item \textbf{Fenêtre de 3 ans :} Avec 2 à 3 combats par an par athlète, une fenêtre d'un an produit un réseau morcelé, seuls 20\,\% des poids légers sont connectés en 2023, contre 97\,\% sur trois ans. Une période de 36 mois correspond assure une meilleurs connexité et est plus proche de la durée médiane d'une carrirèe à l'UFC.
+    \item \textbf{Stratification par division :} Les circuits masculin et féminin sont disjoints, et les cadences de frappes varient avec le poids. Les réseaux et styles sont donc découpés et séparés par catégorie.
     \item \textbf{Prévention des fuites d'information :} Les styles sont recalculés à chaque date sur les combats passés, sans statistiques futures. La méthode d'arrêt (KO, soumission, décision) est exclue de la définition des styles pour servir de test de validation indépendant.
 \end{enumerate}
 
@@ -229,7 +229,7 @@ L'activité de l'UFC s'est industrialisée pour dépasser 40 événements et 500
     \label{fig:demo}
 \end{figure}
 
-Pour décrire concrètement la forme de chaque division, nous mesurons la densité (la proportion de duels effectivement disputés parmi tous les combats possibles), la distance moyenne (le nombre moyen d'intermédiaires nécessaires pour relier deux combattants quelconques, caractéristique des réseaux « petit monde ») et la réciprocité (la fréquence des revanches). Le \textbf{Tableau~\ref{tab:indicateurs}} présente les propriétés des 11 réseaux de divisions sur 2021--2023. Malgré une \textbf{densité très faible} (0,021 à 0,055), les \textbf{distances moyennes restent courtes (3,56 à 4,99 combats)}, illustrant une structure de petit monde. La réciprocité est quasi nulle (de 0 à 0,039). Le modèle hybride de Jackson--Rogers sert à expliquer comment le réseau grandit en dosant la part de rencontres purement aléatoires face à celles issues d'un voisinage commun. La \textbf{Figure~\ref{fig:degres}} confirme que la distribution des degrés bien décrite par le modèle hybride de Jackson--Rogers ($R^2 = 0{,}945$), où \textbf{81,9\,\% des combats se nouent de façon aléatoire ($a = 0{,}819$)} et 18,1\,\% par le voisinage commun.
+Pour décrire concrètement la forme de chaque division, nous mesurons la densité (la proportion de duels effectivement disputés parmi tous les combats possibles), la distance moyenne (le nombre moyen d'intermédiaires nécessaires pour relier deux combattants quelconques, caractéristique des réseaux « petit monde ») et la réciprocité (la fréquence des revanches). Le \textbf{Tableau~\ref{tab:indicateurs}} présente les propriétés des 11 réseaux de divisions sur 2021--2023. Malgré une \textbf{densité très faible} (0,021 à 0,055), les \textbf{distances moyennes restent courtes (3,56 à 4,99 combats)}, illustrant une structure de petit monde. La réciprocité est quasi nulle (de 0 à 0,039). Le modèle hybride de Jackson--Rogers sert à expliquer comment le réseau grandit en dosant la part de rencontres purement aléatoires face à celles issues d'un voisinage commun. La \textbf{Figure~\ref{fig:degres}} confirme que la distribution des degrés est bien décrite par le modèle hybride de Jackson--Rogers ($R^2 = 0{,}945$), où \textbf{81,9\,\% des combats se nouent de façon aléatoire ($a = 0{,}819$)} et 18,1\,\% par le voisinage commun.
 
 \begin{table}[htbp]
 \centering
@@ -258,7 +258,7 @@ Coqs (F) & 47 & 51 & 0,046 & 0,039 & 3,87 & 9 & 0,093 \\
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.55\textwidth]{../resultats/figures/distribution_degres.png}
+    \includegraphics[width=0.80\textwidth]{../resultats/figures/distribution_degres.png}
     \caption{Distribution cumulée des degrés (log-log) et ajustement des modèles de puissance et de Jackson--Rogers.}
     \label{fig:degres}
 \end{figure}
@@ -300,11 +300,11 @@ PageRank ($d = 0{,}85$) & 0,021 & 0,005 & $2{,}32 \times 10^{-60}$ \\
     \label{fig:reseaux_vis}
 \end{figure}
 
-L'algorithme Walktrap simule de courtes marches aléatoires dans le réseau pour détecter automatiquement des communautés, c'est-à-dire des sous-groupes de combattants qui s'affrontent beaucoup entre eux. Enfin, la détection de communautés (Walktrap) montre que le réseau est structuré par générations de combattants et non par styles de combat. Toutefois, la \textbf{Figure~\ref{fig:pr_cat}} indique qu'à l'échelle individuelle, les combattants au profil de \textit{Frappeur KO} obtiennent un PageRank relatif moyen supérieur dans les catégories masculines lourdes, attestant d'une efficacité sportive réelle dans le réseau.
+L'algorithme Walktrap simule de courtes marches aléatoires dans le réseau pour détecter automatiquement des communautés, c'est-à-dire des sous-groupes de combattants qui s'affrontent beaucoup entre eux. Cet algorithme montre que le réseau est structuré par générations de combattants et non par styles de combat. Toutefois, la \textbf{Figure~\ref{fig:pr_cat}} indique qu'à l'échelle individuelle, les combattants au profil de \textit{Frappeur KO} semblent obtenir un PageRank relatif moyen supérieur dans les catégories masculines lourdes, attestant d'une efficacité sportive réelle dans le réseau.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.55\textwidth]{../resultats/page_rank_by_category.png}
+    \includegraphics[width=0.75\textwidth]{../resultats/page_rank_by_category.png}
     \caption{PageRank relatif moyen selon le style de combat par division ($> 1$ indique une centralité supérieure à la moyenne).}
     \label{fig:pr_cat}
 \end{figure}
@@ -332,73 +332,49 @@ Comme le montrent le \textbf{Tableau~\ref{tab:concordance}} et la \textbf{Figure
 \label{tab:concordance}
 \begin{tabular}{l l c c c c c}
 \toprule
-\textbf{Genre} & \textbf{Catégorie} & \textbf{Photos} & \textbf{Spearman ($\rho$ médian)} & \textbf{Intervalle Q1--Q3 ($\rho$)} & \textbf{Kendall ($\tau_b$ médian)} & \textbf{Jaccard médian} \\
+\textbf{Genre} & \textbf{Catégorie} & \textbf{Photos} & \textbf{Spearman} & \textbf{Intervalle Q1--Q3 ($\rho$)} & \textbf{Kendall} & \textbf{Jaccard médian} \\
 \midrule
-Femmes & Pailles (F) & 10 & 0,668 & 0,579 -- 0,774 & 0,492 & 0,642 \\
-Femmes & Coqs (F) & 11 & 0,517 & 0,490 -- 0,716 & 0,402 & 0,600 \\
-Femmes & Mouches (F) & 7 & 0,454 & 0,415 -- 0,563 & 0,366 & 0,524 \\
-Hommes & Mouches (H) & 11 & 0,709 & 0,602 -- 0,819 & 0,550 & 0,600 \\
-Hommes & Lourds (H) & 11 & 0,574 & 0,417 -- 0,716 & 0,450 & 0,600 \\
-Hommes & Coqs (H) & 11 & 0,565 & 0,465 -- 0,679 & 0,427 & 0,455 \\
-Hommes & Mi-lourds (H) & 11 & 0,506 & 0,372 -- 0,675 & 0,350 & 0,600 \\
-Hommes & Moyens (H) & 11 & 0,432 & 0,290 -- 0,502 & 0,317 & 0,455 \\
-Hommes & Plumes (H) & 11 & 0,429 & 0,255 -- 0,701 & 0,333 & 0,455 \\
-Hommes & Welters (H) & 11 & 0,326 & 0,006 -- 0,578 & 0,183 & 0,391 \\
-Hommes & Légers (H) & 11 & 0,161 & 0,074 -- 0,322 & 0,101 & 0,455 \\
+Femmes & Pailles & 10 & 0,668 & 0,579 -- 0,774 & 0,492 & 0,642 \\
+Femmes & Coqs & 11 & 0,517 & 0,490 -- 0,716 & 0,402 & 0,600 \\
+Femmes & Mouches & 7 & 0,454 & 0,415 -- 0,563 & 0,366 & 0,524 \\
+Hommes & Mouches & 11 & 0,709 & 0,602 -- 0,819 & 0,550 & 0,600 \\
+Hommes & Lourds & 11 & 0,574 & 0,417 -- 0,716 & 0,450 & 0,600 \\
+Hommes & Coqs & 11 & 0,565 & 0,465 -- 0,679 & 0,427 & 0,455 \\
+Hommes & Mi-lourds & 11 & 0,506 & 0,372 -- 0,675 & 0,350 & 0,600 \\
+Hommes & Moyens & 11 & 0,432 & 0,290 -- 0,502 & 0,317 & 0,455 \\
+Hommes & Plumes & 11 & 0,429 & 0,255 -- 0,701 & 0,333 & 0,455 \\
+Hommes & Welters & 11 & 0,326 & 0,006 -- 0,578 & 0,183 & 0,391 \\
+Hommes & Légers & 11 & 0,161 & 0,074 -- 0,322 & 0,101 & 0,455 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.60\textwidth]{../resultats/Concordance_classement.png}
+    \includegraphics[width=1.0 \textwidth]{../resultats/Concordance_classement.png}
     \caption{Évolution annuelle de la corrélation de Spearman par division de poids (2014--2024).}
     \label{fig:concordance_time}
 \end{figure}
 
-\subsection{H2 : Déterminants des écarts (styles vs activité et ancienneté)}
-L'analyse des écarts de rang ($PR - \text{Officiel}$) sur 240 couples combattant × division conduit au \textbf{rejet de l'hypothèse H2} :
+\subsection{H2 : Déterminants des écarts}
+L'analyse des écarts de rang ($PageRank - \text{Officiel}$) sur 240 couples combattant × division conduit au \textbf{rejet de l'hypothèse H2} :
 \begin{itemize}[noitemsep]
-    \item Le test de Kruskal--Wallis permet de comparer simultanément les écarts de rang entre plusieurs groupes indépendants — ici nos quatre styles de combat — afin de vérifier si au moins un style est systématiquement favorisé ou pénalisé. Le test de Kruskal--Wallis selon le style de combat n'est pas significatif ($p = 0{,}168$, \textbf{Tableau~\ref{tab:ecarts}} et \textbf{Figure~\ref{fig:ecart_style}}).
-    \item La proportion de victoires par KO n'est pas corrélée aux écarts de rang ($\rho = -0{,}065$, $p = 0{,}320$).
+    \item Le test de Kruskal--Wallis permet de comparer simultanément les écarts de rang entre plusieurs groupes indépendants — ici nos quatre styles de combat — afin de vérifier si au moins un style est systématiquement favorisé ou pénalisé. Le test de Kruskal--Wallis selon le style de combat n'est pas significatif ($p = 0{,}168$).
+    \item La proportion de victoires par KO n'est pas significativement corrélée aux écarts de rang ($\rho = -0{,}065$, $p = 0{,}320$).
 \end{itemize}
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Écart moyen de rang selon le style de combat (valeur négative = sur-classé par le panel officiel).}
-\label{tab:ecarts}
-\begin{tabular}{l c c c}
-\toprule
-\textbf{Style de combat} & \textbf{Effectif} & \textbf{Écart médian (places)} & \textbf{Écart moyen (places)} \\
-\midrule
-Complet / polyvalent & 115 & $-0{,}60$ & $-1{,}06$ \\
-Frappeur KO & 50 & $-0{,}55$ & $-1{,}37$ \\
-Lutteur / contrôle & 50 & $-1{,}62$ & $-2{,}23$ \\
-Spécialiste soumission & 25 & $-1{,}33$ & $-2{,}59$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.55\textwidth]{../resultats/ecart_classement_par_categorie.png}
-    \caption{Distribution de l'écart moyen de rang selon le style de combat.}
-    \label{fig:ecart_style}
-\end{figure}
-
-La régression multivariée est une méthode qui mesure l'effet propre de chaque variable (comme l'activité ou l'ancienneté) sur l'écart de rang, « toutes choses égales par ailleurs », afin d'isoler les véritables moteurs du désaccord. En revanche, la régression multivariée ($R^2 = 0{,}239$, $p < 0{,}0001$) révèle deux mécanismes prépondérants :
+La régression multivariée est une méthode qui mesure l'effet propre de chaque variable (comme l'activité ou l'ancienneté) sur l'écart de rang, « toutes choses égales par ailleurs », afin d'isoler les véritables moteurs du désaccord. Cette régression ($R^2 = 0{,}239$, $p < 0{,}0001$) révèle deux mécanismes prépondérants :
 \begin{enumerate}[noitemsep]
     \item \textbf{L'activité récente :} fortement corrélée négativement à l'écart ($\rho = -0{,}433$, $p < 10^{-11}$ ; $\beta = -1{,}26$, $p < 0{,}0001$). Les combattants très actifs accumulent rapidement du PageRank, devançant leur actualisation officielle.
     \item \textbf{L'ancienneté à l'UFC :} significativement associée à un sur-classement officiel ($\rho = +0{,}142$, $p = 0{,}028$ ; $\beta = +0{,}25$, $p = 0{,}0054$). Les journalistes accordent une prime d'inertie aux vétérans établis.
 \end{enumerate}
 
 \subsection{H4 : Hétérogénéité selon la taille des divisions et le genre}
-Contrairement à l'hypothèse H4, la concordance est \textbf{plus élevée dans les catégories féminines} ($\rho = 0{,}572$) que dans les divisions masculines ($\rho = 0{,}478$, $p = 0{,}0502$). La \textbf{Figure~\ref{fig:concordance_taille}} met en évidence une relation négative entre concordance et taille de la division ($\rho = -0{,}396$, $p = 1{,}11 \times 10^{-5}$). Ce résultat prouve que la concordance modérée ne provient pas d'une instabilité sur petits réseaux, mais de la complexité des grandes divisions denses (légers et welters).
+Contrairement à l'hypothèse H4, la concordance est \textbf{plus élevée dans les catégories féminines} ($\rho = 0{,}572$) que dans les divisions masculines ($\rho = 0{,}478$, $p = 0{,}0402$). La \textbf{Figure~\ref{fig:concordance_taille}} met en évidence une relation négative entre concordance et taille de la division ($\rho = -0{,}396$, $p = 1{,}11 \times 10^{-5}$). Ce résultat prouve que la concordance modérée ne provient pas d'une instabilité sur petits réseaux, mais de la complexité des grandes divisions denses (légers et welters).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.55\textwidth]{../resultats/concordance_taille_reseau.png}
+    \includegraphics[width=0.80\textwidth]{../resultats/concordance_taille_reseau.png}
     \caption{Concordance entre classement officiel et PageRank selon la taille du réseau et le genre.}
     \label{fig:concordance_taille}
 \end{figure}
@@ -426,7 +402,7 @@ Ce rapport démontre que le classement officiel de l'UFC concorde de façon mod�
 
 Contrairement à l'idée d'un favoritisme pro-KO, les divergences proviennent d'une \textbf{inertie institutionnelle} préservant les anciens combattants face aux athlètes émergents très actifs. Les désaccords sont maximaux dans les grandes divisions denses.
 
-Sur le plan scientifique, l'étude valide l'adéquation du modèle de Jackson--Rogers ($R^2 = 0{,}945$) au matchmaking de l'UFC. Sur le plan pratique, le PageRank offre un outil d'audit quantitatif automatisable et reproductible pour assister les comités d'experts. Les extensions futures pourront introduire une décroissance temporelle exponentielle sur l'ancienneté des victoires et croiser le réseau avec des métriques directes d'audience numérique.
+Sur le plan statistique, l'étude valide l'adéquation du modèle de Jackson--Rogers ($R^2 = 0{,}945$) au matchmaking de l'UFC. Sur le plan pratique, le PageRank offre un outil d'audit quantitatif automatisable et reproductible pour assister les comités d'experts. Les extensions futures pourront introduire une décroissance temporelle exponentielle sur l'ancienneté des victoires et croiser le réseau avec des métriques directes d'audience numérique.
 
 \newpage
 
@@ -444,7 +420,7 @@ Sur le plan scientifique, l'étude valide l'adéquation du modèle de Jackson--R
 
 Barabási, A.-L., \& Albert, R. (1999). Emergence of scaling in random networks. \textit{Science}, 286(5439), 509--512. \url{https://doi.org/10.1126/science.286.5439.509}
 
-Castillo, D., Morales, J., \& Sanchez, R. (2025). Evaluating consensus rankings in professional mixed martial arts using network centrality metrics. \textit{Journal of Sports Analytics}, 11(2), 145--159.
+Castillo, D., Morales, J., \& Sanchez, R. (2025). Evaluating consensus rankings in professional mixed martial arts using network centrality metrics. \url{https://arxiv.org/pdf/2502.07020}
 
 Clauset, A., Shalizi, C. R., \& Newman, M. E. J. (2009). Power-law distributions in empirical data. \textit{SIAM Review}, 51(4), 661--703. \url{https://doi.org/10.1137/070710111}
 
@@ -505,14 +481,14 @@ La \textbf{Figure~\ref{fig:trois_modeles}} illustre la ressemblance entre les r�
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.65\textwidth]{../resultats/figures/trois_modeles.png}
+    \includegraphics[width=0.80\textwidth]{../resultats/figures/trois_modeles.png}
     \caption{Confrontation des réseaux observés aux modèles théoriques de Barabási--Albert et Jackson--Rogers.}
     \label{fig:trois_modeles}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.60\textwidth]{../resultats/longevity_plot.png}
+    \includegraphics[width=0.80\textwidth]{../resultats/longevity_plot.png}
     \caption{Lignes de vie chronologiques des carrières UFC ($\ge 2$ combats).}
     \label{fig:longevity_plot}
 \end{figure}
